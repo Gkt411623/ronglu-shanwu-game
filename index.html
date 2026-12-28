@@ -1,0 +1,2668 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3b1470">
+<meta name="description" content="熔炉扇舞传说：紫色大块头 Muse 闯 12 关打 Boss，每关三选一拿装备穿上身，还会哐当掉进方块世界等隐藏关卡，16 个成就等你解锁，浏览器打开就能玩。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="熔炉扇舞传说 · 紫色大块头装备大师">
+<meta property="og:description" content="陪紫色大块头 Muse 闯 12 关打 Boss，选装备长肌肉，还会掉进隐藏世界拿传说装备。浏览器打开就能玩，不用下载安装。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<title>熔炉扇舞传说 · 紫色大块头装备大师</title>
+<style>
+  :root{
+    --bg:#ece4fb; --panel:#ffffff; --panel2:#f6f0ff; --ink:#2b1745; --muted:#6f5b8f;
+    --line:#ddd0f2; --purple:#7c3aed; --purple-deep:#4c1d95; --purple-soft:#ede4fd;
+    --red:#e11d48; --red-soft:#ffe4e6; --gold:#f59e0b; --green:#16a34a; --green-soft:#dcfce7;
+    --arena:#3b1470; --arena2:#2a0d52; --shadow:0 10px 28px rgba(76,29,149,.18);
+    --btn-shadow:0 4px 0 var(--line);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#150826; --panel:#251243; --panel2:#2e1854; --ink:#f3edff; --muted:#bda9dd;
+      --line:#3d2566; --purple:#a78bfa; --purple-deep:#c4b5fd; --purple-soft:#33205a;
+      --red:#fb7185; --red-soft:#4a1630; --green:#4ade80; --green-soft:#14351f;
+      --shadow:0 10px 28px rgba(0,0,0,.5); --btn-shadow:0 4px 0 #170a30;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(720px 420px at 8% -6%, rgba(167,139,250,.45), transparent 65%),
+      radial-gradient(640px 420px at 102% 4%, rgba(244,114,182,.32), transparent 65%),
+      radial-gradient(560px 520px at 50% 112%, rgba(245,158,11,.20), transparent 65%),
+      var(--bg);
+    background-attachment:fixed;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none}
+  .wrap{max-width:1040px;margin:0 auto;padding:16px 14px 30px}
+
+  /* ---------- HUD ---------- */
+  .hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .stage-label{
+    font-size:19px;font-weight:900;letter-spacing:.02em;
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:2px solid var(--line);border-radius:99px;padding:7px 18px;
+    box-shadow:0 4px 14px rgba(76,29,149,.14);
+  }
+  .stage-label b{
+    background:linear-gradient(90deg,var(--purple),var(--red));
+    -webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px;
+  }
+  .dots{display:flex;gap:6px;align-items:center;flex:1;min-width:140px}
+  .dot{flex:1;height:12px;border-radius:99px;background:var(--line);position:relative;transition:background .3s;
+    box-shadow:inset 0 2px 3px rgba(43,23,69,.18)}
+  .dot.done{background:linear-gradient(90deg,#22c55e,#4ade80)}
+  .dot.now{background:repeating-linear-gradient(45deg,#fbbf24 0 8px,#f59e0b 8px 16px);
+    box-shadow:0 0 0 3px rgba(245,158,11,.30);animation:dotmove 1s linear infinite}
+  @keyframes dotmove{to{background-position:23px 0}}
+  .dot.boss{flex:1.4}
+  .restart-btn{
+    min-height:42px;padding:8px 14px;border-radius:99px;border:2px solid var(--line);
+    background:linear-gradient(180deg,var(--panel),var(--panel2));color:var(--ink);
+    font-size:15px;font-weight:800;box-shadow:0 4px 0 var(--line);transition:transform .08s,box-shadow .08s;
+  }
+  .restart-btn:hover{border-color:var(--purple)}
+  .restart-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+
+  /* ---------- Arena ---------- */
+  .arena{
+    user-select:none; -webkit-user-select:none;
+    position:relative;border-radius:28px;overflow:hidden;min-height:410px;
+    border:3px solid rgba(255,255,255,.35);
+    box-shadow:0 22px 48px rgba(42,13,82,.42), inset 0 0 0 2px rgba(42,13,82,.35);
+    background:
+      radial-gradient(560px 300px at 50% -8%, rgba(196,181,253,.55), transparent 68%),
+      radial-gradient(420px 260px at 88% 6%, rgba(244,114,182,.30), transparent 70%),
+      radial-gradient(380px 260px at 6% 22%, rgba(56,189,248,.20), transparent 70%),
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.9) 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 84% 12%, rgba(255,255,255,.8) 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 62% 26%, rgba(255,255,255,.7) 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 34% 8%, rgba(255,255,255,.85) 0 1.6px, transparent 2.6px),
+      radial-gradient(circle at 93% 34%, rgba(255,255,255,.65) 0 1.4px, transparent 2.4px),
+      radial-gradient(circle at 48% 15%, rgba(255,255,255,.6) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 22% 36%, rgba(255,255,255,.55) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 74% 40%, rgba(255,255,255,.5) 0 1.2px, transparent 2.2px),
+      linear-gradient(180deg,#24104d 0%,#3b1470 46%,#5b21b6 78%,#6d28d9 100%);
+  }
+  .arena::before{ /* distant hills + plaza glow */
+    content:"";position:absolute;left:0;right:0;bottom:52px;height:150px;pointer-events:none;
+    background:
+      radial-gradient(ellipse 46% 92% at -4% 108%, #1c0a3d 62%, transparent 63%),
+      radial-gradient(ellipse 42% 88% at 104% 108%, #1c0a3d 62%, transparent 63%),
+      radial-gradient(ellipse 58% 70% at 50% 118%, rgba(245,158,11,.22), transparent 70%);
+  }
+  .arena::after{ /* stage floor */
+    content:"";position:absolute;left:0;right:0;bottom:0;height:80px;pointer-events:none;
+    background:
+      radial-gradient(ellipse 42% 90% at 24% 0%, rgba(253,224,71,.20), transparent 70%),
+      radial-gradient(ellipse 42% 90% at 76% 0%, rgba(244,114,182,.20), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 3px, transparent 3px 92px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg,#7c3aed,#2a0d52);
+    border-top:3px solid rgba(253,224,71,.55);
+    box-shadow:0 -6px 22px rgba(245,158,11,.28);
+  }
+  .beam{position:absolute;top:-16px;width:190px;height:360px;pointer-events:none;z-index:1;
+    background:linear-gradient(180deg,rgba(253,224,71,.26),rgba(253,224,71,.05) 72%,transparent);
+    clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform-origin:50% 0}
+  .beam.l{left:6%;animation:swayL 5.5s ease-in-out infinite alternate}
+  .beam.r{right:6%;background:linear-gradient(180deg,rgba(244,114,182,.26),rgba(244,114,182,.05) 72%,transparent);
+    animation:swayR 6.5s ease-in-out infinite alternate}
+  @keyframes swayL{from{transform:rotate(-9deg)}to{transform:rotate(7deg)}}
+  @keyframes swayR{from{transform:rotate(9deg)}to{transform:rotate(-7deg)}}
+  .spark{position:absolute;z-index:2;width:16px;height:16px;pointer-events:none;
+    background:linear-gradient(180deg,#fff,#fde68a);
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    animation:twinkle 2.6s ease-in-out infinite}
+  .spark:nth-child(4){left:9%;top:24%}
+  .spark:nth-child(5){left:44%;top:12%;width:12px;height:12px;animation-delay:.7s}
+  .spark:nth-child(6){right:16%;top:30%;width:13px;height:13px;animation-delay:1.2s}
+  .spark:nth-child(7){left:30%;top:42%;width:11px;height:11px;animation-delay:1.7s}
+  .spark:nth-child(8){right:38%;top:20%;width:10px;height:10px;animation-delay:.4s}
+  @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(35deg)}}
+  .moon{position:absolute;top:20px;right:26px;width:54px;height:54px;border-radius:50%;z-index:1;
+    background:radial-gradient(circle at 34% 32%,#fffbe6,#fde68a 58%,#fbbf24);
+    box-shadow:0 0 0 8px rgba(253,230,138,.14),0 0 42px rgba(253,230,138,.65)}
+  .moon::before{content:"";position:absolute;left:12px;top:16px;width:11px;height:11px;border-radius:50%;
+    background:rgba(217,164,65,.45);box-shadow:20px 14px 0 -2px rgba(217,164,65,.4),8px 24px 0 -3px rgba(217,164,65,.35)}
+  .speech{
+    position:absolute;top:16px;left:16px;max-width:min(440px,72%);z-index:5;
+    background:linear-gradient(180deg,#ffffff,#fff7ed);color:#2b1745;border-radius:18px;
+    border:2px solid #fde68a;padding:11px 15px 12px;
+    font-size:16px;font-weight:700;line-height:1.5;box-shadow:0 10px 24px rgba(0,0,0,.32);
+  }
+  .speech::after{content:"";position:absolute;left:46px;bottom:-11px;width:18px;height:18px;
+    background:#fff7ed;border-right:2px solid #fde68a;border-bottom:2px solid #fde68a;
+    transform:rotate(45deg);border-bottom-right-radius:5px}
+  .speech .who{display:inline-block;background:linear-gradient(90deg,#e11d48,#f43f5e);color:#fff;
+    font-size:11.5px;font-weight:900;letter-spacing:.1em;border-radius:99px;padding:2px 10px;margin-bottom:5px}
+  .speech #speechText{display:block}
+  .vs{
+    position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:4;
+    width:58px;height:58px;border-radius:50%;color:#451a03;overflow:hidden;
+    background:radial-gradient(circle at 32% 28%,#fef3c7,#fbbf24 55%,#f59e0b);
+    display:flex;align-items:center;justify-content:center;font-weight:1000;font-size:20px;
+    border:3.5px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.4),0 0 0 5px rgba(245,158,11,.28);
+    font-style:italic;animation:vspulse 2.2s ease-in-out infinite;
+  }
+  @keyframes vspulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
+  .fighters{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;
+    padding:122px 5% 30px;gap:8px}
+  .fighter{display:flex;flex-direction:column;align-items:center;width:42%;max-width:300px}
+  .pedestal{width:82%;height:20px;border-radius:50%;margin-top:-6px;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.5) 0 42%, rgba(253,224,71,.28) 58%, rgba(0,0,0,0) 74%)}
+  .nameplate{
+    margin-top:12px;color:#fff;border:1.5px solid rgba(255,255,255,.3);
+    background:linear-gradient(180deg,rgba(38,14,78,.92),rgba(20,6,44,.92));
+    border-radius:16px;padding:10px 13px 11px;width:100%;text-align:center;
+    box-shadow:0 10px 22px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .nameplate .nm{font-weight:900;font-size:16px;line-height:1.3}
+  .nameplate .sub{font-size:12.5px;color:#d8c8f7;margin-top:2px;line-height:1.4}
+  .hpbar{height:18px;border-radius:99px;background:rgba(0,0,0,.42);overflow:hidden;margin-top:8px;position:relative;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(255,255,255,.18)}
+  .hpfill{height:100%;border-radius:99px;transition:width .55s ease;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.22) 0 10px, transparent 10px 20px),
+      linear-gradient(180deg,#86efac,#22c55e 55%,#15803d)}
+  .hpfill.low{background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.22) 0 10px, transparent 10px 20px),
+      linear-gradient(180deg,#fca5a5,#ef4444 55%,#b91c1c)}
+  .hpfill.mid{background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.22) 0 10px, transparent 10px 20px),
+      linear-gradient(180deg,#fcd34d,#f59e0b 55%,#b45309)}
+  .hptext{font-size:13px;font-weight:800;margin-top:5px;color:#fff;font-variant-numeric:tabular-nums}
+  .shield-tag{color:#7dd3fc}
+  .energybar{height:13px;border-radius:99px;background:rgba(0,0,0,.42);overflow:hidden;margin-top:7px;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(255,255,255,.18)}
+  .energyfill{height:100%;border-radius:99px;transition:width .45s ease;
+    background:linear-gradient(90deg,#f472b6,#e11d48 60%,#f43f5e)}
+  .energyfill.full{background:repeating-linear-gradient(45deg,#fde68a 0 10px,#f59e0b 10px 20px);
+    animation:dotmove .7s linear infinite}
+  @keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+
+  /* ---------- Muse character (pure CSS) ---------- */
+  .muse{position:relative;width:168px;height:206px;flex:none;transform-origin:50% 100%;
+    filter:drop-shadow(0 12px 12px rgba(10,2,28,.45))}
+  .muse .horn{position:absolute;top:2px;width:17px;height:36px;border-radius:11px 11px 5px 5px;z-index:1;
+    background:linear-gradient(90deg,#7c3aed,#4c1d95 70%)}
+  .muse .horn.l{left:33px;transform:rotate(-16deg)}
+  .muse .horn.r{right:33px;transform:rotate(16deg)}
+  .muse .horn::after{content:"";position:absolute;top:-10px;left:2px;width:13px;height:13px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#fef3c7,#fbbf24 65%,#d97706);
+    box-shadow:0 0 10px rgba(251,191,36,.8)}
+  .muse .body{
+    position:absolute;left:14px;right:14px;top:22px;bottom:16px;z-index:2;overflow:hidden;
+    border-radius:48% 48% 44% 44%/40% 40% 52% 52%;
+    background:
+      radial-gradient(ellipse 62% 42% at 32% 18%, rgba(255,255,255,.42), transparent 70%),
+      linear-gradient(155deg,#a78bfa 0%,#8b5cf6 46%,#6d28d9 100%);
+    box-shadow:inset -16px -12px 0 rgba(76,29,149,.32), inset 10px 12px 0 rgba(255,255,255,.14);
+  }
+  .muse .shirt{
+    position:absolute;left:-6%;right:-6%;bottom:-4%;height:56%;
+    border-radius:46% 46% 0 0/34% 34% 0 0;
+    background-color:#dc2626;
+    background-image:
+      radial-gradient(circle at 22% 30%, #fff 0 4px, #fbbf24 5px 7px, transparent 8px),
+      radial-gradient(circle at 58% 18%, #fff 0 4px, #fbbf24 5px 7px, transparent 8px),
+      radial-gradient(circle at 82% 44%, #fff 0 4px, #fbbf24 5px 7px, transparent 8px),
+      radial-gradient(circle at 40% 62%, #fff 0 4px, #fbbf24 5px 7px, transparent 8px),
+      radial-gradient(circle at 72% 80%, #fff 0 4px, #fbbf24 5px 7px, transparent 8px),
+      radial-gradient(circle at 14% 82%, #fff 0 4px, #fbbf24 5px 7px, transparent 8px),
+      linear-gradient(160deg,#f43f5e 0%,#dc2626 52%,#991b1b 100%);
+    box-shadow:inset 0 9px 0 rgba(255,255,255,.24), inset -12px -8px 0 rgba(127,29,29,.35);
+  }
+  .muse .collar{position:absolute;left:50%;top:44%;transform:translateX(-50%);z-index:3;
+    width:0;height:0;border:15px solid transparent;border-top:18px solid #fbbf24;border-bottom:0;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+  .muse .eye{position:absolute;top:58px;width:35px;height:41px;border-radius:50%;z-index:3;
+    background:radial-gradient(ellipse at 50% 34%,#ffffff,#e9e2fb);
+    box-shadow:inset 0 -5px 0 rgba(76,29,149,.16), 0 2px 5px rgba(42,13,82,.3);
+    animation:blink 4.8s ease-in-out infinite;transform-origin:50% 55%}
+  .muse .eye.l{left:37px}.muse .eye.r{right:37px}
+  .muse .eye::after{content:"";position:absolute;left:11px;top:14px;width:14px;height:17px;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%,#4c1d95,#160832 72%)}
+  .muse .eye::before{content:"";position:absolute;left:14px;top:16px;width:6px;height:6px;border-radius:50%;
+    background:#fff;z-index:1;box-shadow:5px 8px 0 -2px rgba(255,255,255,.85)}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  .muse .cheek{position:absolute;top:104px;width:27px;height:16px;border-radius:50%;z-index:3;
+    background:radial-gradient(ellipse at center, rgba(244,114,182,.95), rgba(244,114,182,0) 72%)}
+  .muse .cheek.l{left:24px}.muse .cheek.r{right:24px}
+  .muse .mouth{position:absolute;left:50%;top:100px;transform:translateX(-50%);z-index:3;
+    width:36px;height:19px;border:4.5px solid #3b1470;border-top:0;border-left-color:transparent;border-right-color:transparent;
+    border-radius:0 0 30px 30px}
+  .muse .arm{position:absolute;top:118px;width:27px;height:74px;border-radius:16px;z-index:1;
+    background:linear-gradient(90deg,#a78bfa,#7c3aed 75%);
+    box-shadow:inset -6px -4px 0 rgba(76,29,149,.35)}
+  .muse .arm.l{left:-2px;transform:rotate(18deg)}
+  .muse .arm.r{right:-4px;transform:rotate(-32deg);transform-origin:50% 12%;z-index:4}
+  .muse .fan{
+    position:absolute;right:-54px;top:62px;width:79px;height:79px;z-index:5;
+    border-radius:50% 50% 6px 6px/100% 100% 6px 6px;
+    background:repeating-conic-gradient(from -78deg at 50% 100%, #f43f5e 0 8deg, #fecdd3 8deg 12deg, #be123c 12deg 21deg);
+    clip-path:polygon(50% 100%, 0 22%, 14% 4%, 38% 0, 62% 0, 86% 4%, 100% 22%);
+    transform-origin:50% 100%;transform:rotate(14deg);
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));
+  }
+  .muse .fan::before{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:26px;border-radius:4px;
+    background:linear-gradient(180deg,#fbbf24,#b45309);transform:translateX(-50%)}
+  .muse .fan::after{content:"🌸";position:absolute;left:50%;top:15px;transform:translateX(-50%);font-size:20px;
+    text-shadow:0 2px 4px rgba(0,0,0,.3)}
+  .muse .foot{position:absolute;bottom:0;width:47px;height:19px;border-radius:13px 17px 7px 7px;z-index:3;
+    background:linear-gradient(180deg,#374151,#111827);box-shadow:inset 0 -5px 0 #f43f5e}
+  .muse .foot.l{left:26px}.muse .foot.r{right:26px}
+  .muse.idle{animation:bob 2.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .muse.lunge{animation:lunge .5s ease}
+  @keyframes lunge{0%{transform:translateX(0)}35%{transform:translateX(52px) rotate(4deg)}100%{transform:translateX(0)}}
+  .muse.dance{animation:dance .9s ease}
+  @keyframes dance{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg) translateY(-12px)}45%{transform:rotate(7deg)}70%{transform:rotate(-5deg) translateY(-10px)}}
+  .muse.dance .fan{animation:fanwave .9s ease}
+  @keyframes fanwave{0%,100%{transform:rotate(14deg)}25%{transform:rotate(-38deg)}55%{transform:rotate(52deg)}80%{transform:rotate(-20deg)}}
+  .muse.hurt{animation:hurt .45s ease}
+  @keyframes hurt{0%,100%{transform:translateX(0)}25%{transform:translateX(-16px) rotate(-3deg)}60%{transform:translateX(7px)}}
+
+  /* ---------- Body morphs & worn equipment (layers on Muse) ---------- */
+  .muse .layer{position:absolute;pointer-events:none;opacity:0;visibility:hidden;
+    transition:opacity .35s ease, transform .45s cubic-bezier(.2,1.5,.4,1), visibility .35s}
+  .muse .bicep{top:106px;width:38px;height:50px;border-radius:50%;z-index:2;
+    background:radial-gradient(ellipse at 36% 30%,#c4b5fd,#8b5cf6 58%,#6d28d9);
+    box-shadow:inset -7px -6px 0 rgba(76,29,149,.35), inset 5px 6px 0 rgba(255,255,255,.22);
+    transform:scale(0)}
+  .muse .bicep.l{left:-16px}.muse .bicep.r{right:-14px}
+  .muse .bicep::after{content:"";position:absolute;left:50%;top:16%;width:3px;height:58%;
+    border-radius:3px;background:rgba(76,29,149,.45);transform:translateX(-50%) rotate(9deg)}
+  .muse.musc1 .bicep{opacity:1;visibility:visible;transform:scale(.72)}
+  .muse.musc2 .bicep{opacity:1;visibility:visible;transform:scale(1)}
+  .muse.musc3 .bicep{opacity:1;visibility:visible;transform:scale(1.28)}
+  .muse.musc1 .arm{width:33px}.muse.musc2 .arm{width:39px}.muse.musc3 .arm{width:46px}
+  .muse.musc2 .arm.l,.muse.musc3 .arm.l{left:-9px}
+  .muse .pecs{left:50%;top:103px;width:82px;height:30px;z-index:3;transform:translateX(-50%) scale(.5);
+    background:
+      radial-gradient(ellipse 46% 88% at 25% 8%, transparent 58%, rgba(59,20,112,.55) 62%, transparent 70%),
+      radial-gradient(ellipse 46% 88% at 75% 8%, transparent 58%, rgba(59,20,112,.55) 62%, transparent 70%)}
+  .muse.musc2 .pecs,.muse.musc3 .pecs{opacity:1;visibility:visible;transform:translateX(-50%) scale(1)}
+  .muse .abs{left:50%;top:140px;width:44px;height:40px;z-index:3;transform:translateX(-50%) scale(.5);
+    background:
+      linear-gradient(90deg,transparent 47%,rgba(127,29,29,.5) 47% 53%,transparent 53%),
+      repeating-linear-gradient(0deg,transparent 0 11px,rgba(127,29,29,.45) 11px 14px)}
+  .muse.musc3 .abs{opacity:1;visibility:visible;transform:translateX(-50%) scale(1)}
+  .muse .belly{left:50%;bottom:34px;width:96px;height:70px;border-radius:50%;z-index:3;
+    transform:translateX(-50%) scale(0);
+    background:radial-gradient(ellipse at 42% 32%,rgba(255,255,255,.34),rgba(255,255,255,0) 62%),
+      radial-gradient(ellipse at center,#f43f5e,#be123c 78%);
+    box-shadow:inset -10px -8px 0 rgba(127,29,29,.35)}
+  .muse.bulk1 .belly{opacity:1;visibility:visible;transform:translateX(-50%) scale(.72)}
+  .muse.bulk2 .belly{opacity:1;visibility:visible;transform:translateX(-50%) scale(1)}
+  .muse.bulk3 .belly{opacity:1;visibility:visible;transform:translateX(-50%) scale(1.22)}
+  .muse.bulk1 .body{left:8px;right:8px}
+  .muse.bulk2 .body{left:1px;right:1px}
+  .muse.bulk3 .body{left:-6px;right:-6px;top:16px}
+  .muse .back-hammer{left:-24px;top:44px;width:15px;height:118px;border-radius:7px;z-index:0;
+    background:linear-gradient(90deg,#b45309,#92400e);transform:rotate(-26deg) scale(.5);transform-origin:50% 88%}
+  .muse .back-hammer::before{content:"";position:absolute;left:50%;top:-17px;width:58px;height:34px;
+    transform:translateX(-50%);border-radius:9px;
+    background:linear-gradient(180deg,#e5e7eb,#9ca3af 55%,#6b7280);
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.65),0 5px 9px rgba(0,0,0,.35)}
+  .muse.has-hammerhead .back-hammer{opacity:1;visibility:visible;transform:rotate(-26deg) scale(1)}
+  .muse .back-sword{right:2px;top:14px;width:13px;height:104px;z-index:0;
+    background:linear-gradient(90deg,#f8fafc,#cbd5e1 55%,#94a3b8);
+    clip-path:polygon(50% 0,100% 16%,82% 100%,18% 100%,0 16%);
+    transform:rotate(30deg) scale(.5);transform-origin:50% 92%}
+  .muse .back-sword::after{content:"";position:absolute;left:50%;bottom:9px;width:38px;height:9px;
+    transform:translateX(-50%);border-radius:5px;background:linear-gradient(180deg,#fde68a,#d97706)}
+  .muse.has-sword .back-sword{opacity:1;visibility:visible;transform:rotate(30deg) scale(1)}
+  .muse .pauldron{top:100px;width:42px;height:30px;z-index:4;transform:scale(.4);
+    border-radius:50% 50% 42% 42%/78% 78% 30% 30%;
+    background:linear-gradient(180deg,#fde68a,#f59e0b 58%,#b45309);
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.55),0 5px 9px rgba(0,0,0,.3)}
+  .muse .pauldron.l{left:-2px}.muse .pauldron.r{right:-2px}
+  .muse.has-shirt .pauldron{opacity:1;visibility:visible;transform:scale(1)}
+  .muse.has-shirt .shirt{filter:saturate(1.35) contrast(1.06)}
+  .muse .heart-core{left:50%;top:122px;z-index:4;font-size:31px;line-height:1;color:#e11d48;
+    transform:translateX(-50%) scale(.3);text-shadow:0 0 14px rgba(244,63,94,.95),0 3px 5px rgba(0,0,0,.35)}
+  .muse.has-heart .heart-core{opacity:1;visibility:visible;transform:translateX(-50%) scale(1);
+    animation:heartbeat 1.15s ease-in-out infinite}
+  @keyframes heartbeat{0%,100%{transform:translateX(-50%) scale(1)}30%{transform:translateX(-50%) scale(1.18)}}
+  .muse .fang{top:107px;z-index:4;width:0;height:0;transform:scale(.3);transform-origin:50% 0;
+    border-left:6px solid transparent;border-right:6px solid transparent;border-top:15px solid #fff;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+  .muse .fang.l{left:63px}.muse .fang.r{right:63px}
+  .muse.has-fang .fang{opacity:1;visibility:visible;transform:scale(1)}
+  .muse .gem-forehead{left:50%;top:34px;width:21px;height:21px;z-index:4;border-radius:5px;
+    transform:translateX(-50%) rotate(45deg) scale(.3);
+    background:linear-gradient(135deg,#ecfeff,#22d3ee 52%,#0369a1);
+    box-shadow:0 0 16px rgba(34,211,238,.95),inset 0 3px 0 rgba(255,255,255,.8)}
+  .muse.has-gem .gem-forehead{opacity:1;visibility:visible;transform:translateX(-50%) rotate(45deg) scale(1)}
+  .muse .clover-pin{left:99px;top:12px;z-index:4;font-size:30px;line-height:1;
+    transform:rotate(18deg) scale(.3);filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+  .muse.has-clover .clover-pin{opacity:1;visibility:visible;transform:rotate(18deg) scale(1)}
+  .muse .belt-visual{left:20px;right:20px;top:160px;height:17px;z-index:4;border-radius:9px;
+    transform:scaleX(.4);
+    background:linear-gradient(180deg,#92400e,#78350f);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.28),0 3px 7px rgba(0,0,0,.3)}
+  .muse .belt-visual::after{content:"";position:absolute;left:50%;top:50%;width:27px;height:21px;
+    transform:translate(-50%,-50%);border-radius:6px;border:4px solid #fbbf24;
+    background:rgba(69,26,3,.35);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .muse.has-belt .belt-visual{opacity:1;visibility:visible;transform:scaleX(1)}
+  .muse .shield-bubble{left:-17px;right:-17px;top:2px;bottom:-2px;z-index:7;border-radius:50%;
+    border:3px solid rgba(125,211,252,.85);transform:scale(.82);
+    background:radial-gradient(ellipse at 32% 22%,rgba(255,255,255,.34),rgba(125,211,252,.10) 46%,rgba(56,189,248,.20) 82%,rgba(56,189,248,.05));
+    box-shadow:0 0 24px rgba(56,189,248,.55),inset 0 0 26px rgba(125,211,252,.4)}
+  .muse.has-shield .shield-bubble{opacity:1;visibility:visible;transform:scale(1);
+    animation:shieldpulse 2.4s ease-in-out infinite}
+  .muse.shield-strong .shield-bubble{border-width:5px;border-color:rgba(196,181,253,.95);
+    box-shadow:0 0 34px rgba(167,139,250,.8),inset 0 0 32px rgba(167,139,250,.5)}
+  @keyframes shieldpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+  .muse .glove{width:36px;height:36px;border-radius:46% 46% 50% 50%;z-index:5;transform:scale(.3);
+    background:radial-gradient(circle at 34% 28%,#fca5a5,#dc2626 58%,#991b1b);
+    box-shadow:inset 0 -7px 0 #fbbf24,0 5px 9px rgba(0,0,0,.32)}
+  .muse .glove.l{left:-11px;top:172px}.muse .glove.r{right:-5px;top:152px}
+  .muse.has-gloves .glove{opacity:1;visibility:visible;transform:scale(1)}
+  .muse .milktea-cup{left:-38px;top:142px;z-index:6;font-size:42px;line-height:1;
+    transform:rotate(-9deg) scale(.3);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+  .muse.has-milktea .milktea-cup{opacity:1;visibility:visible;transform:rotate(-9deg) scale(1)}
+  .muse .magnet-orbit{left:-34px;top:58px;z-index:6;font-size:36px;line-height:1;transform:scale(.3);
+    filter:drop-shadow(0 5px 8px rgba(0,0,0,.35))}
+  .muse.has-magnet .magnet-orbit{opacity:1;visibility:visible;transform:scale(1);
+    animation:magnetbob 2.2s ease-in-out infinite}
+  @keyframes magnetbob{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-13px) rotate(12deg)}}
+  .muse .speaker-box{left:-42px;bottom:0;width:44px;height:56px;z-index:4;border-radius:9px;
+    transform:scale(.3);transform-origin:50% 100%;
+    background:linear-gradient(180deg,#374151,#111827);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 7px 12px rgba(0,0,0,.4)}
+  .muse .speaker-box::before{content:"";position:absolute;left:50%;top:9px;width:17px;height:17px;
+    transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(circle,#f9fafb 0 24%,#6b7280 28% 58%,#1f2937 62%)}
+  .muse .speaker-box::after{content:"";position:absolute;left:50%;bottom:7px;width:27px;height:27px;
+    transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(circle,#f9fafb 0 20%,#9ca3af 24% 52%,#111827 57%);
+    box-shadow:0 0 0 3px rgba(244,114,182,.55)}
+  .muse.has-speaker .speaker-box{opacity:1;visibility:visible;transform:scale(1)}
+  .muse .aura-star{z-index:6;color:#fde047;line-height:1;transform:scale(.3);
+    text-shadow:0 0 12px rgba(253,224,71,.95)}
+  .muse .aura-star.s1{left:6px;top:34px;font-size:23px}
+  .muse .aura-star.s2{right:8px;top:52px;font-size:19px}
+  .muse .aura-star.s3{left:26px;top:-4px;font-size:17px}
+  .muse.crit1 .aura-star.s1,.muse.crit2 .aura-star.s1,.muse.crit2 .aura-star.s2,
+  .muse.crit3 .aura-star{opacity:1;visibility:visible;transform:scale(1);
+    animation:twinkle 1.9s ease-in-out infinite}
+  .muse.crit3 .horn{background:linear-gradient(90deg,#fde68a,#d97706 72%)}
+  .muse.fan-plus .fan{width:95px;height:95px;right:-67px;top:46px;
+    filter:drop-shadow(0 0 10px rgba(251,191,36,.75)) drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+  .muse.fan-max .fan{width:108px;height:108px;right:-78px;top:34px;
+    filter:drop-shadow(0 0 16px rgba(251,191,36,.95)) drop-shadow(0 7px 9px rgba(0,0,0,.35))}
+  .muse.fan-max .fan::after{font-size:27px;top:20px}
+  .muse.speedy .foot{background:linear-gradient(180deg,#f43f5e,#be123c);
+    box-shadow:inset 0 -6px 0 #fff,inset 0 4px 0 #fbbf24,0 0 12px rgba(244,63,94,.55)}
+  .muse.flex{animation:flexpose .95s ease}
+  @keyframes flexpose{0%,100%{transform:scale(1)}28%{transform:scale(1.07,.94) rotate(-3deg)}
+    55%{transform:scale(.96,1.09) rotate(3deg)}78%{transform:scale(1.04,.97)}}
+  .equip-banner{position:absolute;left:50%;top:40%;z-index:11;max-width:88%;text-align:center;
+    transform:translate(-50%,-50%) scale(.7);opacity:0;visibility:hidden;pointer-events:none;
+    background:linear-gradient(150deg,#fef3c7,#fde68a 55%,#fbbf24);color:#451a03;
+    border:3px solid #fff;border-radius:20px;padding:12px 20px;
+    font-size:19px;font-weight:1000;line-height:1.45;
+    box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 0 5px rgba(245,158,11,.3);
+    transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.5,.4,1),visibility .25s}
+  .equip-banner.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+
+  .enemy-emoji{position:relative;z-index:0;display:inline-block;font-size:118px;line-height:1.15;flex:none;
+    filter:drop-shadow(0 14px 14px rgba(10,2,28,.5))}
+  .enemy-emoji::before{content:"";position:absolute;left:50%;top:52%;width:158px;height:158px;z-index:-1;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle, rgba(244,114,182,.42) 0%, rgba(167,139,250,.24) 52%, transparent 72%);
+    animation:aura 2.8s ease-in-out infinite}
+  .enemy-emoji.boss{font-size:138px}
+  .enemy-emoji.boss::before{width:196px;height:196px;
+    background:radial-gradient(circle, rgba(239,68,68,.5) 0%, rgba(245,158,11,.26) 52%, transparent 72%)}
+  @keyframes aura{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.85}
+    50%{transform:translate(-50%,-50%) scale(1.1);opacity:1}}
+  .enemy-emoji.idle{animation:bob 2.6s ease-in-out infinite}
+  .enemy-emoji.lunge{animation:elunge .5s ease}
+  @keyframes elunge{0%{transform:translateX(0)}35%{transform:translateX(-52px) rotate(-4deg)}100%{transform:translateX(0)}}
+  .enemy-emoji.hurt{animation:ehurt .45s ease}
+  @keyframes ehurt{0%,100%{transform:translateX(0)}25%{transform:translateX(18px) rotate(4deg)}60%{transform:translateX(-8px)}}
+  .enemy-emoji.dead{animation:dead .8s ease forwards}
+  @keyframes dead{to{transform:translateY(26px) rotate(14deg) scale(.82);opacity:.25;filter:grayscale(1)}}
+
+  .float-num{
+    position:absolute;z-index:8;font-weight:1000;font-size:35px;pointer-events:none;letter-spacing:.01em;
+    text-shadow:0 2px 0 rgba(42,13,82,.85),0 4px 14px rgba(0,0,0,.45);
+    animation:floatup 1.05s ease-out forwards;transform:translateX(-50%);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .float-num.dmg{color:#fde047}.float-num.crit{color:#fb923c;font-size:46px}
+  .float-num.hurt{color:#f87171}.float-num.heal{color:#4ade80}.float-num.info{color:#e9d5ff;font-size:25px}
+  @keyframes floatup{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1.14)}
+    100%{opacity:0;transform:translate(-50%,-78px) scale(1)}}
+  .arena.shake{animation:ashake .4s ease}
+  @keyframes ashake{0%,100%{transform:translate(0)}25%{transform:translate(-6px,3px)}55%{transform:translate(6px,-3px)}80%{transform:translate(-3px,0)}}
+  .burst-piece{position:absolute;z-index:9;width:8px;height:13px;border-radius:2.5px;pointer-events:none;
+    animation:burstfly .92s cubic-bezier(.17,.67,.35,1) forwards}
+  @keyframes burstfly{
+    0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(.7)}}
+
+  /* ---------- Stats & actions ---------- */
+  .below{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px;align-items:start}
+  .panel{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:2px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);
+  }
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .stat{background:linear-gradient(180deg,var(--purple-soft),var(--panel2));border:1.5px solid var(--line);
+    border-radius:13px;padding:6px 11px;font-size:15px;font-weight:900;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  .stat span{color:var(--muted);font-weight:700;font-size:13px;margin-right:5px}
+  .equip{margin:0 0 12px}
+  .bag-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .bag-label{font-size:14.5px;font-weight:1000;margin-right:2px}
+  .bag-empty{font-size:13px;font-weight:700;color:var(--muted)}
+  .bag-chip{font-size:13px;font-weight:900;color:var(--ink);border-radius:99px;padding:4px 11px;
+    background:linear-gradient(180deg,rgba(245,158,11,.16),var(--panel2));border:1.5px solid var(--gold)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .act{
+    min-height:90px;border-radius:20px;border:2.5px solid var(--line);
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    color:var(--ink);text-align:left;padding:13px 15px;position:relative;
+    box-shadow:var(--btn-shadow);
+    transition:transform .09s, border-color .15s, opacity .15s, box-shadow .09s;
+  }
+  .act:not(:disabled):hover{border-color:var(--purple);transform:translateY(-2px);
+    box-shadow:0 6px 0 var(--line),0 12px 22px rgba(76,29,149,.16)}
+  .act:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .act:disabled{opacity:.45;cursor:not-allowed}
+  .act .t{font-size:19px;font-weight:900;display:flex;align-items:center;gap:9px}
+  .act .t .ico{font-size:23px;width:42px;height:42px;flex:none;display:inline-flex;
+    align-items:center;justify-content:center;border-radius:14px;
+    background:linear-gradient(160deg,var(--purple-soft),var(--panel2));
+    border:1.5px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+  .act .d{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.45;font-weight:600}
+  .act .key{position:absolute;top:10px;right:12px;font-size:11px;font-weight:900;color:var(--muted);
+    border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--panel)}
+  .act.primary{border-color:#5b21b6;color:#fff;
+    background:linear-gradient(150deg,#8b5cf6 0%,#7c3aed 52%,#c026d3 130%);
+    box-shadow:0 4px 0 #4c1d95,0 14px 26px rgba(124,58,237,.35)}
+  .act.primary:not(:disabled):hover{border-color:#5b21b6;
+    box-shadow:0 6px 0 #4c1d95,0 18px 30px rgba(124,58,237,.42)}
+  .act.primary:not(:disabled):active{box-shadow:0 1px 0 #4c1d95}
+  .act.primary .d{color:#ede9fe}.act.primary .key{color:#ede9fe;border-color:#ffffff55;background:rgba(255,255,255,.14)}
+  .act.primary .t .ico{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.35)}
+  .act.fan-ready{border-color:#d97706;color:#451a03;
+    background:linear-gradient(150deg,#fef3c7,#fde68a 55%,#fbbf24);
+    box-shadow:0 4px 0 #b45309,0 14px 28px rgba(245,158,11,.4);
+    animation:glow .8s infinite alternate}
+  .act.fan-ready .d{color:#92400e}
+  .act.fan-ready .t .ico{background:rgba(255,255,255,.55);border-color:#f59e0b}
+  @keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.07)}}
+  .turn-hint{margin-top:13px;font-size:14.5px;color:var(--muted);font-weight:800;min-height:20px}
+
+  .log-panel h3{margin:0 0 12px;font-size:17px}
+  .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;
+    max-height:336px;overflow-y:auto;font-size:15px;line-height:1.55;scrollbar-width:thin}
+  .log li{background:linear-gradient(180deg,var(--purple-soft),var(--panel2));
+    border:1.5px solid var(--line);border-radius:14px;padding:9px 13px;
+    animation:login .32s ease}
+  .log li.good{background:linear-gradient(180deg,var(--green-soft),var(--panel2))}
+  .log li.bad{background:linear-gradient(180deg,var(--red-soft),var(--panel2))}
+  .log li b{font-variant-numeric:tabular-nums}
+  @keyframes login{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ---------- Overlays ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    background:radial-gradient(700px 480px at 50% 18%, rgba(124,58,237,.4), transparent 70%),
+      rgba(20,6,44,.76);
+    display:none;align-items:center;justify-content:center;padding:16px;
+    padding-bottom:max(16px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    overflow-y:auto;
+  }
+  .overlay.show{display:flex}
+  .sheet{
+    position:relative;overflow:hidden;color:var(--ink);border-radius:28px;max-width:770px;width:100%;
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:2.5px solid var(--line);
+    padding:30px 26px 28px;box-shadow:0 28px 64px rgba(0,0,0,.5);text-align:center;margin:auto;
+    animation:popin .38s cubic-bezier(.2,1.4,.4,1);
+  }
+  .sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;
+    background:linear-gradient(90deg,#7c3aed,#e11d48,#f59e0b,#22c55e,#38bdf8,#7c3aed)}
+  @keyframes popin{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .sheet h1{font-size:clamp(32px,6.5vw,48px);margin:8px 0 10px;line-height:1.18;letter-spacing:.01em;
+    background:linear-gradient(92deg,#6d28d9 8%,#c026d3 52%,#e11d48 96%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sheet h2{font-size:clamp(25px,5vw,35px);margin:6px 0 9px}
+  .sheet .lead{font-size:17px;line-height:1.68;color:var(--muted);font-weight:600;margin:0 auto 16px;max-width:570px}
+  .sheet .lead b{color:var(--ink)}
+  .intro-muse{display:flex;justify-content:center;margin:4px 0 2px;position:relative}
+  .intro-muse::before{content:"";position:absolute;left:50%;top:52%;width:230px;height:230px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(167,139,250,.42) 0%, rgba(244,114,182,.18) 55%, transparent 72%)}
+  .intro-muse .muse{transform:scale(.94)}
+  #introOverlay .sheet{max-width:640px}
+  .intro-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .ghost-btn{min-height:62px;padding:14px 30px;border-radius:99px;border:2.5px solid var(--line);
+    background:linear-gradient(180deg,var(--panel),var(--panel2));color:var(--ink);
+    font-size:19px;font-weight:900;box-shadow:0 5px 0 var(--line);
+    transition:transform .1s,border-color .15s,box-shadow .1s}
+  .ghost-btn:hover{border-color:var(--purple);transform:translateY(-2px)}
+  .ghost-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .intro-note{margin:16px 0 0;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .big-btn{
+    min-height:62px;padding:15px 44px;border-radius:99px;border:0;color:#fff;
+    background:linear-gradient(150deg,#f43f5e,#e11d48 55%,#be123c);
+    font-size:22px;font-weight:1000;letter-spacing:.02em;
+    box-shadow:0 6px 0 #881337,0 18px 34px rgba(225,29,72,.42);
+    transition:transform .1s,box-shadow .1s,filter .15s;
+  }
+  .big-btn:hover{filter:brightness(1.07);transform:translateY(-2px);
+    box-shadow:0 8px 0 #881337,0 22px 38px rgba(225,29,72,.46)}
+  .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #881337}
+  .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:19px 0 8px}
+  .choice{
+    border:3px solid var(--line);color:var(--ink);border-radius:22px;
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    padding:20px 15px 18px;min-height:202px;text-align:center;
+    box-shadow:0 5px 0 var(--line),0 14px 26px rgba(76,29,149,.13);
+    transition:transform .13s,border-color .15s,box-shadow .13s;
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+  }
+  .choice:hover{border-color:var(--gold);transform:translateY(-5px);
+    box-shadow:0 9px 0 rgba(245,158,11,.45),0 22px 36px rgba(245,158,11,.28)}
+  .choice:active{transform:translateY(2px) scale(.98);box-shadow:0 2px 0 var(--line)}
+  .choice .cico{font-size:50px;line-height:1.1;width:84px;height:84px;display:flex;
+    align-items:center;justify-content:center;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%, var(--panel), var(--purple-soft) 72%);
+    border:2.5px solid var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 8px 18px rgba(76,29,149,.16)}
+  .choice .cname{font-size:20px;font-weight:1000}
+  .choice .crarity{font-size:12px;font-weight:900;letter-spacing:.12em;padding:3px 12px;border-radius:99px;
+    display:inline-block;margin:3px 0}
+  .choice .cdesc{font-size:14.5px;color:var(--muted);line-height:1.58;font-weight:600;display:block}
+  .choice .clook{display:inline-block;margin-top:8px;font-size:13px;font-weight:900;line-height:1.45;
+    color:#166534;background:linear-gradient(90deg,#bbf7d0,#dcfce7);
+    border:1.5px solid #86efac;border-radius:12px;padding:5px 11px}
+  .r-common{background:linear-gradient(90deg,#e5e7eb,#f3f4f6);color:#374151}
+  .r-rare{background:linear-gradient(90deg,#bfdbfe,#dbeafe);color:#1d4ed8}
+  .r-epic{background:linear-gradient(90deg,#f5d0fe,#fae8ff);color:#a21caf;
+    box-shadow:0 0 0 1.5px rgba(217,70,239,.4)}
+  .result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:19px 0 22px}
+  .result-stats .rs{background:linear-gradient(180deg,var(--purple-soft),var(--panel));
+    border:1.5px solid var(--line);border-radius:16px;padding:14px 6px}
+  .result-stats .rs .v{font-size:26px;font-weight:1000;
+    background:linear-gradient(90deg,var(--purple),var(--red));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .result-stats .rs .k{font-size:12.5px;color:var(--muted);font-weight:800;margin-top:3px}
+  .result-emoji{font-size:78px;line-height:1.15;animation:resultbounce 1.1s ease-in-out infinite;
+    filter:drop-shadow(0 12px 14px rgba(76,29,149,.35))}
+  @keyframes resultbounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-11px) rotate(3deg)}}
+  .title-tag{display:inline-block;color:#451a03;font-weight:1000;
+    background:linear-gradient(90deg,#fde68a,#fbbf24 55%,#f59e0b);
+    border:2px solid rgba(255,255,255,.65);
+    box-shadow:0 6px 16px rgba(245,158,11,.4);
+    border-radius:99px;padding:6px 18px;font-size:15.5px;margin-bottom:8px}
+
+  @media (max-width:760px){
+    .wrap{padding:11px 10px 26px}
+    .hud{gap:9px}
+    .dots{order:3;flex-basis:100%}
+    .restart-btn{margin-left:auto}
+    .below{grid-template-columns:1fr}
+    .arena{min-height:380px;border-radius:24px}
+    .beam{width:130px;height:300px}
+    .moon{width:44px;height:44px;top:16px;right:18px}
+    .fighters{padding:136px 3% 24px}
+    .muse{transform:scale(.78);margin:-24px -18px -20px}
+    .intro-muse .muse{margin:-14px 0 -16px}
+    .muse.idle{animation:bobS 2.2s ease-in-out infinite}
+    @keyframes bobS{0%,100%{transform:scale(.78) translateY(0)}50%{transform:scale(.78) translateY(-8px)}}
+    .muse.lunge{animation:lungeS .5s ease}
+    @keyframes lungeS{0%{transform:scale(.78)}35%{transform:scale(.78) translateX(44px) rotate(4deg)}100%{transform:scale(.78)}}
+    .muse.dance{animation:danceS .9s ease}
+    @keyframes danceS{0%,100%{transform:scale(.78)}25%{transform:scale(.78) rotate(-7deg) translateY(-12px)}55%{transform:scale(.78) rotate(7deg)}80%{transform:scale(.78) rotate(-5deg)}}
+    .muse.hurt{animation:hurtS .45s ease}
+    @keyframes hurtS{0%,100%{transform:scale(.78)}30%{transform:scale(.78) translateX(-16px) rotate(-3deg)}65%{transform:scale(.78) translateX(7px)}}
+    .muse.flex{animation:flexS .95s ease}
+    @keyframes flexS{0%,100%{transform:scale(.78)}28%{transform:scale(.84,.74) rotate(-3deg)}
+      55%{transform:scale(.75,.85) rotate(3deg)}78%{transform:scale(.81,.76)}}
+    .equip-banner{font-size:16px;padding:10px 15px;top:38%}
+    .bag-chip{font-size:12px;padding:3px 9px}
+    .enemy-emoji{font-size:88px}.enemy-emoji.boss{font-size:104px}
+    .enemy-emoji::before{width:122px;height:122px}
+    .enemy-emoji.boss::before{width:150px;height:150px}
+    .vs{width:46px;height:46px;font-size:16.5px;top:50%}
+    .speech{font-size:14.5px;max-width:76%}
+    .nameplate{padding:9px 9px 10px}
+    .nameplate .nm{font-size:13.5px}
+    .nameplate .sub{font-size:11.5px}
+    .hptext{font-size:12px}
+    .panel{padding:15px;border-radius:21px}
+    .act{min-height:96px;padding:11px 12px}
+    .act .t{font-size:16.5px;gap:7px}
+    .act .t .ico{width:36px;height:36px;font-size:20px;border-radius:12px}
+    .act .key{display:none}
+    .sheet{padding:26px 18px 24px;border-radius:24px}
+    .choices{grid-template-columns:1fr}
+    .choice{min-height:0;flex-direction:row;text-align:left;padding:15px 16px;gap:15px}
+    .choice .cico{width:66px;height:66px;font-size:40px;flex:none}
+    .result-stats{grid-template-columns:1fr 1fr}
+    .log{max-height:244px}
+  }
+
+  .game-kicker{display:inline-block;font-size:13px;font-weight:900;letter-spacing:.18em;color:var(--purple-deep);
+    background:var(--purple-soft);border:1.5px solid var(--line);border-radius:99px;padding:4px 14px;margin-top:6px}
+  /* ---------- Opening tutorial ---------- */
+  #tutorialOverlay .sheet{max-width:680px}
+  .tut-step-label{display:inline-block;font-size:12.5px;font-weight:900;letter-spacing:.14em;
+    color:var(--purple-deep);background:var(--purple-soft);border:1.5px solid var(--line);
+    border-radius:99px;padding:3px 13px;margin-top:4px}
+  .tut-ico{font-size:54px;line-height:1.18;margin-top:8px}
+  .tut-text{font-size:16px;line-height:1.65;color:var(--muted);font-weight:600;
+    max-width:560px;margin:0 auto}
+  .tut-text b{color:var(--ink)}
+  .tut-visual{margin:16px 0 2px}
+  .tut-skills{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+  .tut-skill{background:linear-gradient(180deg,var(--purple-soft),var(--panel));
+    border:1.5px solid var(--line);border-radius:16px;padding:11px 13px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+  .tut-skill .ts-t{font-weight:1000;font-size:16px;display:block;margin-bottom:3px}
+  .tut-skill .ts-d{font-size:13px;color:var(--muted);font-weight:600;line-height:1.5}
+  .tut-energy{height:20px;border-radius:99px;background:rgba(43,23,69,.18);overflow:hidden;
+    box-shadow:inset 0 2px 5px rgba(43,23,69,.35)}
+  .tut-energy-fill{height:100%;width:100%;border-radius:99px;
+    background:repeating-linear-gradient(45deg,#fde68a 0 12px,#f59e0b 12px 24px);
+    animation:dotmove .7s linear infinite}
+  .tut-energy-label{font-weight:900;font-size:15px;margin-top:9px}
+  .tut-tips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:13px}
+  .tut-tips span{font-size:13.5px;font-weight:800;color:var(--muted);
+    border:1.5px solid var(--line);border-radius:99px;padding:5px 13px;background:var(--panel)}
+  .tut-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tut-choice{border:2px solid var(--gold);border-radius:18px;padding:14px 10px 12px;
+    background:linear-gradient(180deg,rgba(245,158,11,.14),var(--panel2))}
+  .tut-choice .tc-ico{font-size:36px;line-height:1.15;display:block}
+  .tut-choice .tc-name{font-weight:1000;font-size:15.5px;display:block;margin:4px 0 3px}
+  .tut-choice .tc-desc{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.5}
+  .tut-worlds{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+  .tut-worlds span{font-size:15px;font-weight:900;border:1.5px solid var(--line);
+    border-radius:99px;padding:8px 16px;background:linear-gradient(180deg,var(--purple-soft),var(--panel))}
+  .tut-dots{display:flex;gap:7px;justify-content:center;margin:19px 0 15px}
+  .tut-dot{width:10px;height:10px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
+  .tut-dot.on{width:27px;background:linear-gradient(90deg,var(--purple),var(--red))}
+  .tut-actions{display:flex;align-items:center;gap:10px}
+  .tut-actions .spacer{flex:1}
+  .tut-nav{min-height:52px;padding:11px 22px;border-radius:99px;border:2.5px solid var(--line);
+    background:linear-gradient(180deg,var(--panel),var(--panel2));color:var(--ink);
+    font-size:16px;font-weight:900;box-shadow:0 4px 0 var(--line);
+    transition:transform .1s,border-color .15s,box-shadow .1s}
+  .tut-nav:hover{border-color:var(--purple)}
+  .tut-nav:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+  .tut-next{min-height:52px;padding:11px 32px;font-size:19px}
+  @media (max-width:760px){
+    .tut-ico{font-size:44px}
+    .tut-text{font-size:15px}
+    .tut-choices{gap:7px}
+    .tut-choice{padding:11px 6px 10px}
+    .tut-choice .tc-name{font-size:14px}
+    .tut-choice .tc-desc{font-size:11.5px}
+    .tut-nav{padding:10px 15px;font-size:15px}
+    .tut-next{padding:10px 22px;font-size:17px}
+    .ghost-btn{min-height:56px;padding:12px 24px;font-size:17px}
+  }
+  body.ls .ghost-btn{min-height:48px;padding:9px 24px;font-size:17px}
+  body.ls .intro-actions{margin-top:10px}
+  body.ls .intro-note{margin-top:8px;font-size:12px}
+  body.ls .tut-ico{font-size:34px;margin-top:2px}
+  body.ls .tut-text{font-size:13.5px;line-height:1.55}
+  body.ls .tut-visual{margin:10px 0 0}
+  body.ls .tut-skills{grid-template-columns:repeat(4,1fr);gap:8px}
+  body.ls .tut-skill{padding:8px 10px;border-radius:13px}
+  body.ls .tut-skill .ts-t{font-size:14px}
+  body.ls .tut-skill .ts-d{font-size:11.5px;line-height:1.45}
+  body.ls .tut-choice{padding:9px 8px}
+  body.ls .tut-choice .tc-ico{font-size:27px}
+  body.ls .tut-dots{margin:11px 0 10px}
+  body.ls .tut-nav{min-height:44px;padding:8px 18px;font-size:14.5px}
+  body.ls .tut-next{min-height:44px;padding:8px 26px;font-size:17px}
+
+  /* ---------- Loading screen ---------- */
+  .loader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    padding:20px;overflow:hidden;color:#fff;text-align:center;
+    background:
+      radial-gradient(560px 320px at 50% -6%, rgba(196,181,253,.55), transparent 68%),
+      radial-gradient(420px 280px at 90% 12%, rgba(244,114,182,.32), transparent 70%),
+      radial-gradient(380px 280px at 6% 30%, rgba(56,189,248,.22), transparent 70%),
+      linear-gradient(180deg,#24104d 0%,#3b1470 52%,#6d28d9 100%);
+    transition:opacity .55s ease, visibility .55s}
+  .loader.done{opacity:0;visibility:hidden;pointer-events:none}
+  .loader-inner{width:min(480px,100%);position:relative;z-index:2}
+  .loader .moon{top:-8px;right:2px}
+  .loader-muse{display:flex;justify-content:center;margin-bottom:2px;position:relative}
+  .loader-muse::before{content:"";position:absolute;left:50%;top:54%;width:250px;height:250px;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(253,224,71,.30) 0%, rgba(244,114,182,.16) 55%, transparent 72%)}
+  .loader-muse .muse{transform:scale(.92)}
+  .loader .lk{font-size:13px;font-weight:900;letter-spacing:.34em;color:#fde68a;margin-top:8px}
+  .loader h1{font-size:clamp(42px,11vw,64px);line-height:1.12;margin:8px 0 6px;font-weight:1000;letter-spacing:.03em;
+    background:linear-gradient(92deg,#fde68a 4%,#f9a8d4 48%,#c4b5fd 96%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+  .loader .lsub{font-size:15.5px;font-weight:700;color:#e9d5ff;margin:0 0 26px}
+  .load-track{height:22px;border-radius:99px;background:rgba(0,0,0,.45);overflow:hidden;position:relative;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.6), inset 0 0 0 1.5px rgba(255,255,255,.22)}
+  .load-fill{height:100%;width:0%;border-radius:99px;transition:width .22s ease;
+    background:repeating-linear-gradient(45deg, rgba(255,255,255,.28) 0 12px, transparent 12px 24px),
+      linear-gradient(90deg,#8b5cf6,#e11d48 62%,#f59e0b);
+    animation:dotmove .7s linear infinite}
+  .load-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;
+    font-size:14px;font-weight:800;color:#e9d5ff}
+  .load-meta b{font-size:20px;color:#fde68a;font-variant-numeric:tabular-nums}
+  .load-tip{margin-top:18px;font-size:14.5px;font-weight:700;color:#d8c8f7;min-height:22px;line-height:1.5}
+  .loader .spark{position:absolute}
+  .loader .s-a{left:12%;top:18%}.loader .s-b{right:14%;top:26%;animation-delay:.8s}
+  .loader .s-c{left:20%;bottom:20%;animation-delay:1.4s}.loader .s-d{right:20%;bottom:28%;animation-delay:.4s}
+
+  /* ---------- Achievements ---------- */
+  .ach-toast{position:fixed;left:50%;top:16px;z-index:90;transform:translate(-50%,-140%);
+    display:flex;align-items:center;gap:12px;max-width:min(440px,92vw);
+    background:linear-gradient(150deg,#451a03,#78350f);color:#fff7ed;
+    border:2.5px solid #fbbf24;border-radius:20px;padding:12px 18px 12px 14px;
+    box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 4px rgba(245,158,11,.25);
+    transition:transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+  .ach-toast.show{transform:translate(-50%,0)}
+  .ach-toast .aico{font-size:34px;line-height:1;width:56px;height:56px;flex:none;display:flex;
+    align-items:center;justify-content:center;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%,#fef3c7,#fbbf24 70%);
+    box-shadow:0 0 18px rgba(251,191,36,.8)}
+  .ach-toast .ak{font-size:11.5px;font-weight:1000;letter-spacing:.22em;color:#fcd34d}
+  .ach-toast .an{font-size:18px;font-weight:1000;line-height:1.3}
+  .ach-toast .ad{font-size:13px;font-weight:600;color:#fde68a;line-height:1.4}
+  .ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0 20px;text-align:left}
+  .ach{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:18px;
+    padding:13px 14px;background:linear-gradient(180deg,var(--panel),var(--panel2))}
+  .ach .aico{font-size:28px;line-height:1;width:52px;height:52px;flex:none;display:flex;
+    align-items:center;justify-content:center;border-radius:50%;
+    background:var(--purple-soft);border:2px solid var(--line)}
+  .ach .an{font-size:16px;font-weight:1000;line-height:1.3}
+  .ach .ad{font-size:13px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:2px}
+  .ach .ast{font-size:11.5px;font-weight:1000;letter-spacing:.1em;margin-top:5px;color:var(--muted)}
+  .ach.unlocked{border-color:#f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.16),var(--panel2));
+    box-shadow:0 8px 20px rgba(245,158,11,.22)}
+  .ach.unlocked .aico{background:radial-gradient(circle at 36% 30%,#fef3c7,#fbbf24 72%);border-color:#f59e0b;
+    box-shadow:0 0 14px rgba(251,191,36,.65)}
+  .ach.unlocked .ast{color:#b45309}
+  .ach.locked{opacity:.62}
+  .ach.locked .aico{filter:grayscale(1)}
+  .result-ach{font-size:15.5px;font-weight:900;color:var(--purple-deep);margin:-8px 0 18px}
+  @media (max-width:760px){
+    .ach-grid{grid-template-columns:1fr}
+    .loader-muse .muse{transform:scale(.8);margin:-18px 0}
+    .ach-toast{top:10px}
+  }
+
+  /* ---------- Stage themes (each stage looks different) ---------- */
+  .arena{transition:border-radius .45s ease}
+  .arena.theme-party{background:radial-gradient(520px 300px at 50% -8%,rgba(244,114,182,.6),transparent 68%),radial-gradient(circle at 16% 20%,rgba(255,255,255,.9) 0 1.6px,transparent 2.6px),radial-gradient(circle at 82% 14%,rgba(255,255,255,.8) 0 1.6px,transparent 2.6px),linear-gradient(180deg,#3b0a4d 0%,#701a75 48%,#a21caf 82%,#c026d3 100%)}
+  .arena.theme-night{background:radial-gradient(520px 300px at 50% -8%,rgba(147,197,253,.45),transparent 68%),radial-gradient(circle at 14% 16%,rgba(255,255,255,.9) 0 1.6px,transparent 2.6px),radial-gradient(circle at 86% 22%,rgba(255,255,255,.8) 0 1.6px,transparent 2.6px),radial-gradient(circle at 58% 10%,rgba(255,255,255,.7) 0 1.4px,transparent 2.4px),linear-gradient(180deg,#0b1026 0%,#172554 52%,#1e3a8a 100%)}
+  .arena.theme-tea{background:radial-gradient(540px 300px at 50% -8%,rgba(253,224,71,.5),transparent 68%),radial-gradient(circle at 18% 22%,rgba(255,255,255,.75) 0 1.6px,transparent 2.6px),linear-gradient(180deg,#431407 0%,#7c2d12 46%,#b45309 82%,#d97706 100%)}
+  .arena.theme-box{background:radial-gradient(540px 300px at 50% -8%,rgba(253,186,116,.5),transparent 68%),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 3px,transparent 3px 86px),linear-gradient(180deg,#292524 0%,#57534e 44%,#92400e 84%,#b45309 100%)}
+  .arena.theme-forge{background:radial-gradient(560px 320px at 50% 108%,rgba(249,115,22,.75),transparent 70%),radial-gradient(circle at 20% 30%,rgba(253,224,71,.9) 0 1.8px,transparent 2.8px),radial-gradient(circle at 78% 20%,rgba(251,146,60,.9) 0 1.8px,transparent 2.8px),linear-gradient(180deg,#1c0505 0%,#450a0a 46%,#7f1d1d 80%,#991b1b 100%)}
+  .arena.theme-dawn{background:radial-gradient(560px 320px at 50% 112%,rgba(253,224,71,.8),transparent 72%),radial-gradient(circle at 84% 16%,rgba(255,255,255,.85) 0 1.6px,transparent 2.6px),linear-gradient(180deg,#312e81 0%,#7e22ce 42%,#db2777 76%,#f97316 100%)}
+  .arena.theme-glitch{background:radial-gradient(520px 300px at 50% -8%,rgba(45,212,191,.45),transparent 68%),repeating-linear-gradient(0deg,rgba(45,212,191,.10) 0 2px,transparent 2px 26px),linear-gradient(180deg,#022c22 0%,#064e3b 48%,#0f766e 100%)}
+  .arena.theme-mirror{background:radial-gradient(560px 320px at 50% -8%,rgba(207,250,254,.65),transparent 68%),radial-gradient(circle at 22% 18%,rgba(255,255,255,.95) 0 2px,transparent 3px),radial-gradient(circle at 76% 30%,rgba(255,255,255,.9) 0 2px,transparent 3px),linear-gradient(180deg,#164e63 0%,#155e75 46%,#0e7490 80%,#06b6d4 100%)}
+  .arena.theme-gold{background:radial-gradient(560px 320px at 50% -8%,rgba(253,224,71,.6),transparent 68%),radial-gradient(circle at 16% 26%,rgba(254,240,138,.95) 0 2px,transparent 3px),radial-gradient(circle at 86% 18%,rgba(254,240,138,.9) 0 2px,transparent 3px),linear-gradient(180deg,#422006 0%,#713f12 48%,#a16207 84%,#ca8a04 100%)}
+  .arena.theme-electric{background:radial-gradient(540px 300px at 50% -8%,rgba(253,224,71,.55),transparent 68%),radial-gradient(circle at 24% 20%,rgba(254,240,138,.95) 0 2px,transparent 3px),linear-gradient(180deg,#111827 0%,#1e3a8a 48%,#2563eb 84%,#38bdf8 100%)}
+  .arena.theme-boss{background:radial-gradient(600px 340px at 50% 110%,rgba(239,68,68,.8),transparent 72%),radial-gradient(circle at 18% 24%,rgba(253,224,71,.9) 0 1.8px,transparent 2.8px),radial-gradient(circle at 82% 14%,rgba(251,146,60,.9) 0 1.8px,transparent 2.8px),linear-gradient(180deg,#0f0202 0%,#450a0a 44%,#7f1d1d 78%,#b91c1c 100%)}
+  /* Hidden world: blocky pixel world */
+  .arena.theme-block{border-radius:14px;background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 36px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 36px),
+    linear-gradient(180deg,#38bdf8 0%,#7dd3fc 36%,#4ade80 36%,#22c55e 50%,#65a30d 50%,#92400e 62%,#78350f 100%)}
+  .arena.theme-block::after{background:repeating-conic-gradient(#65a30d 0 25%,#4d7c0f 0 50%) 0 0/58px 29px;border-top:5px solid #365314;box-shadow:none}
+  .arena.theme-block::before{display:none}
+  .arena.theme-block .beam,.arena.theme-candy .beam{display:none}
+  .arena.theme-block .moon{border-radius:7px;background:linear-gradient(135deg,#fef08a,#fde047);box-shadow:0 0 0 7px rgba(253,224,71,.25),0 0 36px rgba(253,224,71,.8)}
+  .arena.theme-block .moon::before{display:none}
+  .arena.theme-block .spark{clip-path:none;border-radius:2px;background:#fef08a}
+  .enemy-emoji.blocky::before{border-radius:16px;background:radial-gradient(circle,rgba(74,222,128,.55) 0%,rgba(101,163,13,.3) 55%,transparent 74%)}
+  .muse.blocky .body{border-radius:20px}
+  .muse.blocky .shirt{border-radius:14px 14px 0 0}
+  .muse.blocky .eye{border-radius:8px}
+  /* Hidden world: candy */
+  .arena.theme-candy{background:radial-gradient(540px 300px at 50% -8%,rgba(249,168,212,.75),transparent 68%),radial-gradient(circle at 18% 24%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 82% 18%,rgba(255,255,255,.85) 0 2px,transparent 3px),linear-gradient(180deg,#831843 0%,#be185d 46%,#ec4899 82%,#f9a8d4 100%)}
+  .arena.theme-candy::after{background:repeating-linear-gradient(90deg,#fbcfe8 0 34px,#f472b6 34px 68px);border-top:4px solid #fff;box-shadow:0 -6px 22px rgba(244,114,182,.45)}
+  /* Hidden world: space */
+  .arena.theme-space{background:radial-gradient(540px 300px at 50% -8%,rgba(129,140,248,.55),transparent 68%),radial-gradient(circle at 12% 18%,#fff 0 1.8px,transparent 2.8px),radial-gradient(circle at 34% 8%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 62% 24%,#fff 0 1.8px,transparent 2.8px),radial-gradient(circle at 88% 36%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 48% 40%,rgba(255,255,255,.8) 0 1.3px,transparent 2.3px),linear-gradient(180deg,#020617 0%,#111827 46%,#312e81 84%,#4338ca 100%)}
+  .arena.theme-space .moon{width:66px;height:66px;box-shadow:0 0 0 10px rgba(253,230,138,.16),0 0 58px rgba(253,230,138,.85)}
+
+  /* ---------- Portal (hidden stage entrance) ---------- */
+  .portal-sheet{animation:portalshake .55s ease, popin .38s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes portalshake{0%,100%{transform:translate(0)}18%{transform:translate(-9px,4px) rotate(-1deg)}42%{transform:translate(8px,-4px) rotate(1deg)}66%{transform:translate(-6px,2px)}84%{transform:translate(4px,-2px)}}
+  .portal-fall{font-size:84px;line-height:1.15;display:inline-block;animation:fallspin 1.5s ease-in-out infinite;
+    filter:drop-shadow(0 14px 16px rgba(76,29,149,.4))}
+  @keyframes fallspin{0%,100%{transform:translateY(-16px) rotate(-14deg)}50%{transform:translateY(16px) rotate(16deg)}}
+  .portal-crack{font-size:30px;letter-spacing:.35em;margin:2px 0 4px}
+  .r-legend{background:linear-gradient(90deg,#fde68a,#f59e0b 55%,#fde68a);color:#451a03;
+    box-shadow:0 0 0 1.5px rgba(245,158,11,.65),0 4px 14px rgba(245,158,11,.45)}
+  .choice.legend{border-color:#f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.18),var(--panel2));
+    box-shadow:0 5px 0 rgba(245,158,11,.55),0 16px 32px rgba(245,158,11,.35)}
+
+  /* ---------- Hidden-world equipment layers on Muse ---------- */
+  .muse .emoji-layer{line-height:1;z-index:6;transform:scale(.3);
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+  .muse .pickaxe-layer{left:-48px;top:104px;font-size:46px;transform:rotate(-22deg) scale(.3)}
+  .muse.has-pickaxe .pickaxe-layer{opacity:1;visibility:visible;transform:rotate(-22deg) scale(1)}
+  .muse .apple-layer{left:50%;top:-40px;font-size:40px;transform:translateX(-50%) scale(.3)}
+  .muse.has-apple .apple-layer{opacity:1;visibility:visible;transform:translateX(-50%) scale(1);
+    animation:applebob 2s ease-in-out infinite}
+  @keyframes applebob{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-9px) scale(1.06)}}
+  .muse .block-helm{left:50%;top:4px;width:94px;height:54px;z-index:6;border-radius:9px;
+    transform:translateX(-50%) scale(.4);border:3.5px solid #365314;
+    background:linear-gradient(180deg,#4ade80 0 34%,#65a30d 34% 46%,#92400e 46% 100%);
+    box-shadow:inset 0 4px 0 rgba(255,255,255,.45),0 6px 12px rgba(0,0,0,.35)}
+  .muse.has-blockhelm .block-helm{opacity:1;visibility:visible;transform:translateX(-50%) scale(1)}
+  .muse .lollipop-layer{left:-44px;top:82px;font-size:48px;transform:rotate(-14deg) scale(.3)}
+  .muse.has-lollipop .lollipop-layer{opacity:1;visibility:visible;transform:rotate(-14deg) scale(1)}
+  .muse .candy-armor-layer{left:50%;top:116px;font-size:42px;z-index:5;transform:translateX(-50%) scale(.3)}
+  .muse.has-candyarmor .candy-armor-layer{opacity:1;visibility:visible;transform:translateX(-50%) scale(1)}
+  .muse .cupcake-layer{right:-34px;bottom:-4px;font-size:38px}
+  .muse.has-cupcake .cupcake-layer{opacity:1;visibility:visible;transform:scale(1)}
+  .muse .star-cloak{left:-34px;top:22px;font-size:44px}
+  .muse.has-starcloak .star-cloak{opacity:1;visibility:visible;transform:scale(1);
+    animation:twinkle 1.9s ease-in-out infinite}
+  .muse .ufo-layer{right:-42px;top:-20px;font-size:46px}
+  .muse.has-ufo .ufo-layer{opacity:1;visibility:visible;transform:scale(1);
+    animation:magnetbob 2.4s ease-in-out infinite}
+  .muse .moon-charm{left:106px;top:42px;font-size:34px}
+  .muse.has-mooncharm .moon-charm{opacity:1;visibility:visible;transform:scale(1)}
+
+  @media (prefers-reduced-motion: reduce){
+    .muse.idle,.enemy-emoji.idle,.enemy-emoji::before,.energyfill.full,.act.fan-ready,
+    .beam,.spark,.vs,.dot.now,.muse .eye,.result-emoji,.sheet,.log li,
+    .muse .heart-core,.muse .shield-bubble,.muse .magnet-orbit,.muse .aura-star,.load-fill,.portal-fall,.portal-sheet,.muse .apple-layer,.muse .star-cloak,.muse .ufo-layer{animation:none}
+  }
+
+  /* ============================================================
+     Phone landscape mode (body.ls, set by the early script).
+     - Native landscape phone: compact one-screen layout, arena on
+       the left, controls on the right, no page scrolling.
+     - Portrait phone (body.ls-force): the whole shell is rotated
+       90deg so the game is already landscape; turning the phone
+       sideways flips to the native layout seamlessly. Tapping
+       开始 also tries fullscreen + orientation lock where the
+       browser allows it (Android), with this as the fallback.
+     ============================================================ */
+  #rotateHint{display:none}
+  body.ls{overflow:hidden;overscroll-behavior:none;height:100vh;height:100dvh}
+  body.ls #gameShell{position:fixed;inset:0;overflow:hidden}
+  body.ls-force #gameShell{
+    inset:auto;top:0;left:0;
+    width:100vh;width:100dvh;
+    height:100vw;height:100dvw;
+    transform-origin:0 0;
+    transform:rotate(90deg) translateY(-100%);
+  }
+  body.ls-force #rotateHint{
+    display:block;position:fixed;left:50%;z-index:200;pointer-events:none;
+    bottom:max(14px, env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);white-space:nowrap;
+    background:rgba(42,13,82,.88);color:#fff;font-size:14px;font-weight:800;
+    border:1.5px solid rgba(253,230,138,.65);border-radius:99px;padding:9px 18px;
+    box-shadow:0 10px 26px rgba(0,0,0,.4);
+    animation:hintfade 6.5s ease forwards;
+  }
+  @keyframes hintfade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+  body.ls .wrap{
+    height:100%;max-width:none;
+    padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:grid;gap:8px;
+    grid-template-columns:minmax(0,1.05fr) minmax(300px,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"hud hud" "arena below";
+  }
+  body.ls .hud{grid-area:hud;margin:0;flex-wrap:nowrap;gap:8px}
+  body.ls .stage-label{font-size:15px;padding:5px 14px;white-space:nowrap}
+  body.ls .stage-label b{font-size:17px}
+  body.ls .dots{order:0;flex-basis:auto;min-width:56px;gap:4px}
+  body.ls .dot{height:9px}
+  body.ls .restart-btn{min-height:34px;padding:5px 12px;font-size:13px;margin-left:0;white-space:nowrap}
+
+  body.ls .arena{grid-area:arena;min-height:0;height:100%;border-radius:22px}
+  body.ls .beam{width:118px;height:240px}
+  body.ls .moon{width:36px;height:36px;top:10px;right:14px}
+  body.ls .speech{top:10px;left:10px;max-width:60%;font-size:12.5px;line-height:1.45;padding:8px 11px 9px;border-radius:14px}
+  body.ls .speech .who{font-size:10px;padding:1px 8px;margin-bottom:3px}
+  body.ls .vs{width:42px;height:42px;font-size:15px;top:46%}
+  body.ls .fighters{height:100%;padding:56px 3% 10px;gap:4px}
+  body.ls .fighter{width:45%}
+  body.ls .pedestal{height:13px;margin-top:-4px}
+  body.ls .nameplate{margin-top:5px;padding:7px 9px 8px;border-radius:13px}
+  body.ls .nameplate .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.ls .nameplate .sub{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.ls .hpbar{height:13px;margin-top:5px}
+  body.ls .energybar{height:9px;margin-top:5px}
+  body.ls .hptext{font-size:11.5px;margin-top:3px}
+  body.ls .float-num{font-size:27px}
+  body.ls .float-num.crit{font-size:36px}
+  body.ls .float-num.info{font-size:19px}
+  body.ls .equip-banner{font-size:15px;padding:9px 15px;top:42%}
+  body.ls .enemy-emoji{font-size:68px}
+  body.ls .enemy-emoji.boss{font-size:84px}
+  body.ls .enemy-emoji::before{width:102px;height:102px}
+  body.ls .enemy-emoji.boss::before{width:126px;height:126px}
+  /* scale anchors at the feet (transform-origin 50% 100%), so the
+     negative margin goes on top, not split top/bottom */
+  body.ls .muse{transform:scale(.56);margin:-86px -30px -2px}
+  body.ls .muse.idle{animation:bobL 2.2s ease-in-out infinite}
+  @keyframes bobL{0%,100%{transform:scale(.56) translateY(0)}50%{transform:scale(.56) translateY(-9px)}}
+  body.ls .muse.lunge{animation:lungeL .5s ease}
+  @keyframes lungeL{0%{transform:scale(.56)}35%{transform:scale(.56) translateX(56px) rotate(4deg)}100%{transform:scale(.56)}}
+  body.ls .muse.dance{animation:danceL .9s ease}
+  @keyframes danceL{0%,100%{transform:scale(.56)}25%{transform:scale(.56) rotate(-7deg) translateY(-13px)}55%{transform:scale(.56) rotate(7deg)}80%{transform:scale(.56) rotate(-5deg)}}
+  body.ls .muse.hurt{animation:hurtL .45s ease}
+  @keyframes hurtL{0%,100%{transform:scale(.56)}30%{transform:scale(.56) translateX(-18px) rotate(-3deg)}65%{transform:scale(.56) translateX(8px)}}
+  body.ls .muse.flex{animation:flexL .95s ease}
+  @keyframes flexL{0%,100%{transform:scale(.56)}28%{transform:scale(.60,.53) rotate(-3deg)}
+    55%{transform:scale(.54,.61) rotate(3deg)}78%{transform:scale(.58,.55)}}
+
+  body.ls .below{grid-area:below;margin:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+  body.ls .panel{padding:8px 10px;border-radius:18px}
+  body.ls .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:5px}
+  body.ls .stat{font-size:12px;padding:3px 2px;border-radius:10px;text-align:center;white-space:nowrap}
+  body.ls .stat span{display:block;font-size:10px;margin:0}
+  body.ls .equip{margin:0 0 6px}
+  body.ls .bag-label{font-size:12.5px}
+  body.ls .bag-empty{font-size:11.5px}
+  body.ls .bag-chip{font-size:11px;padding:2px 8px}
+  body.ls .actions{gap:7px}
+  body.ls .act{min-height:46px;padding:7px 11px;border-radius:15px}
+  body.ls .act .t{font-size:15.5px;gap:7px}
+  body.ls .act .t .ico{width:31px;height:31px;font-size:17px;border-radius:10px}
+  body.ls .act .d{display:none}
+  body.ls .act .key{display:none}
+  body.ls .turn-hint{display:none}
+  body.ls .log-panel{flex:1;min-height:44px;display:flex;flex-direction:column;padding:7px 10px}
+  body.ls .log-panel h3{display:none}
+  body.ls .log{flex:1;min-height:0;max-height:none;font-size:12px;line-height:1.4;gap:4px}
+  body.ls .log li{padding:4px 8px;border-radius:9px}
+
+  /* Rotated shell: the phone's physical bottom (tab bar / home indicator)
+     is the shell's right edge, its physical top is the shell's left edge. */
+  body.ls-force .wrap{
+    padding:8px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))
+            8px calc(10px + env(safe-area-inset-top,0px));
+  }
+  body.ls.ls-force .overlay,body.ls.ls-force .loader{
+    padding-right:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding-left:calc(8px + env(safe-area-inset-top,0px));
+    padding-bottom:8px;
+  }
+
+  /* Overlays + loader, compacted to fit a short landscape screen */
+  body.ls .overlay{padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  body.ls .sheet{max-width:min(880px,98%);max-height:100%;overflow-y:auto;padding:16px 20px 15px;border-radius:22px}
+  body.ls .sheet h1{font-size:32px;margin:2px 0 5px}
+  body.ls .sheet h1 br{display:none}
+  body.ls .sheet h2{font-size:25px;margin:3px 0 5px}
+  body.ls .sheet .lead{font-size:13.5px;line-height:1.55;margin-bottom:9px;max-width:640px}
+  body.ls .big-btn{min-height:48px;padding:10px 34px;font-size:19px}
+  body.ls .game-kicker{font-size:11px;padding:3px 11px;margin-top:0}
+  body.ls #introOverlay .sheet{
+    display:grid;align-items:center;column-gap:16px;row-gap:4px;text-align:left;
+    grid-template-columns:158px minmax(0,1fr);
+    grid-template-areas:"muse kicker" "muse title" "muse lead" "muse actions" "muse note";
+  }
+  body.ls #introOverlay .intro-muse{grid-area:muse}
+  body.ls #introOverlay .game-kicker{grid-area:kicker;justify-self:start}
+  body.ls #introOverlay h1{grid-area:title}
+  body.ls #introOverlay .lead{grid-area:lead;margin:0}
+  body.ls #introOverlay .intro-actions{grid-area:actions;justify-content:flex-start}
+  body.ls #introOverlay .intro-note{grid-area:note}
+  body.ls .intro-muse::before{width:168px;height:168px}
+  body.ls .intro-muse .muse{transform:scale(.64);margin:-86px 0 -2px}
+  body.ls .choices{grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 4px}
+  body.ls .choice{min-height:0;flex-direction:column;text-align:center;padding:12px 10px;gap:4px;border-radius:17px}
+  body.ls .choice .cico{width:54px;height:54px;font-size:33px}
+  body.ls .choice .cname{font-size:16.5px}
+  body.ls .choice .cdesc{font-size:12.5px;line-height:1.45}
+  body.ls .choice .clook{font-size:11.5px;margin-top:5px;padding:3px 8px}
+  body.ls .title-tag{font-size:13.5px;padding:4px 14px;margin-bottom:5px}
+  body.ls .portal-fall{font-size:50px}
+  body.ls .portal-crack{font-size:20px;margin:0}
+  body.ls .result-emoji{font-size:50px}
+  body.ls .result-stats{gap:8px;margin:10px 0 11px}
+  body.ls .result-stats .rs{padding:9px 4px;border-radius:13px}
+  body.ls .result-stats .rs .v{font-size:21px}
+  body.ls .result-ach{font-size:13.5px;margin:0 0 11px}
+  body.ls #achOverlay .sheet{display:flex;flex-direction:column;align-items:center}
+  body.ls .ach-grid{grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px;
+    overflow-y:auto;min-height:0;width:100%;padding-right:2px}
+  body.ls .ach{padding:9px 11px;gap:9px;border-radius:14px}
+  body.ls .ach .aico{width:42px;height:42px;font-size:23px}
+  body.ls .ach .an{font-size:14.5px}
+  body.ls .ach .ad{font-size:12px;line-height:1.4}
+  body.ls .ach-toast{top:8px;padding:9px 15px 9px 11px;border-radius:16px}
+  body.ls .ach-toast .aico{width:45px;height:45px;font-size:27px}
+  body.ls .ach-toast .an{font-size:15.5px}
+  body.ls .ach-toast .ad{font-size:12px}
+  body.ls .loader{padding:10px}
+  body.ls .loader-inner{width:min(560px,96%)}
+  body.ls .loader-muse .muse{transform:scale(.56);margin:-86px 0 -2px}
+  body.ls .loader-muse::before{width:180px;height:180px}
+  body.ls .loader .lk{margin-top:2px;font-size:11.5px}
+  body.ls .loader h1{font-size:39px;margin:4px 0 3px}
+  body.ls .loader .lsub{font-size:13.5px;margin-bottom:14px}
+  body.ls .load-track{height:18px}
+  body.ls .load-meta{margin-top:7px;font-size:13px}
+  body.ls .load-tip{margin-top:10px;font-size:13px;min-height:19px}
+
+  @media (prefers-reduced-motion: reduce){
+    body.ls-force #rotateHint{animation:none}
+  }
+
+  /* ============================================================
+     Borderless fullscreen (phone): no lavender frame, no gaps,
+     no outlined cards — the stage and controls run edge to edge
+     so the game fills the whole screen. Only the safe-area
+     insets remain, painted to match whatever sits next to them.
+     ============================================================ */
+  .arena{border:0;box-shadow:0 22px 48px rgba(42,13,82,.42)}
+  body.ls{background:#2a0d52;padding-bottom:0}
+  body.ls #gameShell{background:#2a0d52}
+  body.ls .wrap{
+    padding:0 0 max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    gap:0;
+    grid-template-columns:minmax(0,1.12fr) minmax(300px,1fr);
+    background:linear-gradient(90deg,#2a0d52 0 52.8%, var(--panel2) 52.8%);
+  }
+  body.ls-force .wrap{
+    padding:0 max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))
+            0 env(safe-area-inset-top,0px);
+  }
+  body.ls .hud{
+    padding:6px 8px;
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+  }
+  body.ls .stage-label{border:0;box-shadow:none;background:var(--purple-soft)}
+  body.ls .restart-btn{border:0;box-shadow:none;background:var(--purple-soft)}
+  body.ls .restart-btn:active{box-shadow:none}
+  body.ls .arena{border:0;border-radius:0;box-shadow:none}
+  body.ls .speech{border:0}
+  body.ls .speech::after{border:0}
+  body.ls .nameplate{border:0}
+  body.ls .equip-banner{border:0}
+  body.ls .below{gap:0;background:var(--panel2)}
+  body.ls .panel{border:0;border-radius:0;box-shadow:none}
+  body.ls .log-panel{background:linear-gradient(180deg,var(--panel2),var(--purple-soft))}
+  body.ls .stat{border:0}
+  body.ls .bag-chip{border:0}
+  body.ls .act{border:0}
+  body.ls .act .t .ico{border:0}
+  body.ls .log li{border:0}
+  body.ls .ach-toast{border:0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  body.ls-force #rotateHint{border:0}
+
+  /* Overlays and loader fill the screen too — no floating card */
+  body.ls .overlay{padding:0}
+  body.ls.ls-force .overlay,body.ls.ls-force .loader{
+    padding:0 max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))
+            0 env(safe-area-inset-top,0px);
+  }
+  body.ls .sheet{
+    border:0;border-radius:0;box-shadow:none;margin:0;
+    width:100%;max-width:none;height:100%;max-height:none;
+  }
+  body.ls .sheet::before{display:none}
+  body.ls #tutorialOverlay .sheet,body.ls #choiceOverlay .sheet,
+  body.ls #portalOverlay .sheet,body.ls #resultOverlay .sheet{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  body.ls .choices{width:100%}
+  body.ls .result-stats{width:100%}
+  body.ls .tut-actions{width:100%}
+  body.ls .choice{border:0;background:linear-gradient(180deg,var(--purple-soft),var(--panel2))}
+  body.ls .choice .cico{border:0}
+  body.ls .choice .clook{border:0}
+  body.ls .ghost-btn,body.ls .tut-nav{border:0}
+  body.ls .game-kicker,body.ls .tut-step-label,body.ls .title-tag{border:0}
+  body.ls .tut-skill,body.ls .tut-choice,body.ls .tut-tips span,body.ls .tut-worlds span{border:0}
+  body.ls .ach{border:0;background:linear-gradient(180deg,var(--purple-soft),var(--panel2))}
+  body.ls .ach .aico{border:0}
+  body.ls .ach.unlocked{border:0;background:linear-gradient(180deg,rgba(245,158,11,.22),var(--panel2))}
+  body.ls .choice.legend{background:linear-gradient(180deg,rgba(245,158,11,.26),var(--panel2))}
+  body.ls .loader{padding:0}
+</style>
+</head>
+<body>
+<script>
+/* Phone landscape mode, decided before first paint so the loader is
+   already sideways on a portrait phone. ".ls" = compact landscape layout,
+   ".ls-force" = portrait phone, rotate the whole shell 90 degrees. */
+(function(){
+  function update(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var phoneLike = Math.min(w,h) <= 540 && Math.max(w,h) <= 1100;
+    document.body.classList.toggle("ls", phoneLike);
+    document.body.classList.toggle("ls-force", phoneLike && h > w);
+  }
+  update();
+  window.addEventListener("resize", update);
+  window.addEventListener("orientationchange", update);
+})();
+</script>
+<div id="gameShell">
+<div class="loader" id="loader" role="status" aria-label="游戏加载中">
+  <span class="spark s-a" aria-hidden="true"></span><span class="spark s-b" aria-hidden="true"></span>
+  <span class="spark s-c" aria-hidden="true"></span><span class="spark s-d" aria-hidden="true"></span>
+  <div class="loader-inner">
+    <div class="moon" aria-hidden="true"></div>
+    <div class="loader-muse">
+      <div class="muse idle" aria-hidden="true">
+        <div class="horn l"></div><div class="horn r"></div>
+        <div class="arm l"></div>
+        <div class="body"><div class="shirt"></div></div>
+        <div class="collar"></div>
+        <div class="eye l"></div><div class="eye r"></div>
+        <div class="cheek l"></div><div class="cheek r"></div>
+        <div class="mouth"></div>
+        <div class="arm r"></div>
+        <div class="fan"></div>
+        <div class="foot l"></div><div class="foot r"></div>
+      </div>
+    </div>
+    <div class="lk">紫 色 大 块 头 装 备 大 师</div>
+    <h1>熔炉扇舞传说</h1>
+    <p class="lsub">正在给 Muse 熨碎花衣、擦小红扇子……</p>
+    <div class="load-track"><div class="load-fill" id="loadFill"></div></div>
+    <div class="load-meta"><span id="loadStep">点燃熔炉中</span><b id="loadPct">0%</b></div>
+    <div class="load-tip" id="loadTip">💡 小提示：选力量装备，Muse 会真的长肌肉。</div>
+  </div>
+</div>
+
+<div class="ach-toast" id="achToast" aria-live="polite">
+  <div class="aico" id="achToastIco">🏆</div>
+  <div><div class="ak">成就解锁</div><div class="an" id="achToastName"></div><div class="ad" id="achToastDesc"></div></div>
+</div>
+
+<div class="wrap">
+  <div class="hud">
+    <div class="stage-label" id="stageLabel">第 <b>1</b> / 12 关</div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <button class="restart-btn" id="achBtn" type="button" aria-label="查看成就" title="成就殿堂">🏆 <span id="achCount">0/16</span></button>
+    <button class="restart-btn" id="soundBtn" type="button" aria-label="开关音效" title="开关音效">🔊</button>
+    <button class="restart-btn" id="helpBtn" type="button" aria-label="重看新手教程" title="新手教程">❓</button>
+    <button class="restart-btn" id="restartBtn" type="button" aria-label="重开一局" title="重开一局">↻</button>
+  </div>
+
+  <section class="arena" id="arena">
+    <div class="moon"></div>
+    <div class="beam l" aria-hidden="true"></div><div class="beam r" aria-hidden="true"></div>
+    <span class="spark" aria-hidden="true"></span><span class="spark" aria-hidden="true"></span><span class="spark" aria-hidden="true"></span><span class="spark" aria-hidden="true"></span><span class="spark" aria-hidden="true"></span>
+    <div class="speech"><span class="who">MUSE 说</span><span id="speechText">这次不用按住 WASD，点按钮就能陪我打！</span></div>
+    <div class="vs">VS</div>
+    <div class="equip-banner" id="equipBanner" aria-live="polite"></div>
+    <div class="fighters">
+      <div class="fighter">
+        <div class="muse idle" id="museChar" aria-label="穿红色碎花衣、拿小红扇子的紫色大块头 Muse，选的强化和装备都会穿在身上" role="img">
+          <div class="layer back-hammer"></div><div class="layer back-sword"></div>
+          <div class="horn l"></div><div class="horn r"></div>
+          <div class="arm l"></div>
+          <div class="layer bicep l"></div><div class="layer bicep r"></div>
+          <div class="body"><div class="shirt"></div></div>
+          <div class="layer belly"></div>
+          <div class="layer pecs"></div><div class="layer abs"></div>
+          <div class="layer pauldron l"></div><div class="layer pauldron r"></div>
+          <div class="collar"></div>
+          <div class="layer heart-core">❤</div>
+          <div class="layer belt-visual"></div>
+          <div class="eye l"></div><div class="eye r"></div>
+          <div class="cheek l"></div><div class="cheek r"></div>
+          <div class="mouth"></div>
+          <div class="layer fang l"></div><div class="layer fang r"></div>
+          <div class="layer gem-forehead"></div>
+          <div class="layer clover-pin">🍀</div>
+          <div class="layer aura-star s1">✦</div><div class="layer aura-star s2">✦</div><div class="layer aura-star s3">✦</div>
+          <div class="arm r"></div>
+          <div class="fan"></div>
+          <div class="layer glove l"></div><div class="layer glove r"></div>
+          <div class="layer milktea-cup">🧋</div>
+          <div class="layer magnet-orbit">🧲</div>
+          <div class="layer speaker-box"></div>
+          <div class="foot l"></div><div class="foot r"></div>
+          <div class="layer emoji-layer pickaxe-layer">⛏️</div>
+          <div class="layer emoji-layer apple-layer">🍎</div>
+          <div class="layer block-helm"></div>
+          <div class="layer emoji-layer lollipop-layer">🍭</div>
+          <div class="layer emoji-layer candy-armor-layer">🍬</div>
+          <div class="layer emoji-layer cupcake-layer">🧁</div>
+          <div class="layer emoji-layer star-cloak">⭐</div>
+          <div class="layer emoji-layer ufo-layer">🛸</div>
+          <div class="layer emoji-layer moon-charm">🌙</div>
+          <div class="layer shield-bubble"></div>
+        </div>
+        <div class="pedestal"></div>
+        <div class="nameplate">
+          <div class="nm">🟣 Muse · 紫色大块头</div>
+          <div class="sub" id="formLabel">初始形态 · 红色碎花衣 + 小红扇子</div>
+          <div class="hpbar"><div class="hpfill" id="playerHpFill" style="width:100%"></div></div>
+          <div class="hptext" id="playerHpText">120 / 120</div>
+          <div class="energybar"><div class="energyfill" id="energyFill" style="width:0%"></div></div>
+          <div class="hptext" id="energyText">🪭 扇子舞能量 0 / 60</div>
+        </div>
+      </div>
+
+      <div class="fighter">
+        <div class="enemy-emoji idle" id="enemyChar">🦠</div>
+        <div class="pedestal"></div>
+        <div class="nameplate">
+          <div class="nm" id="enemyName">敌人</div>
+          <div class="sub" id="enemySub"></div>
+          <div class="hpbar"><div class="hpfill" id="enemyHpFill" style="width:100%"></div></div>
+          <div class="hptext" id="enemyHpText"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="below">
+    <section class="panel">
+      <div class="stats" id="stats"></div>
+      <div class="equip" id="bag"></div>
+      <div class="actions">
+        <button class="act primary" id="btnAtk" type="button">
+          <span class="key">1</span>
+          <span class="t"><span class="ico">👊</span>普通攻击</span>
+          <span class="d" id="atkDesc"></span>
+        </button>
+        <button class="act" id="btnHammer" type="button">
+          <span class="key">2</span>
+          <span class="t"><span class="ico">🔨</span><span id="hammerTitle">锻造重锤</span></span>
+          <span class="d" id="hammerDesc"></span>
+        </button>
+        <button class="act" id="btnFan" type="button">
+          <span class="key">3</span>
+          <span class="t"><span class="ico">🪭</span>广场舞扇子舞</span>
+          <span class="d" id="fanDesc"></span>
+        </button>
+        <button class="act" id="btnDefend" type="button">
+          <span class="key">4</span>
+          <span class="t"><span class="ico">🧘</span>防御回血</span>
+          <span class="d" id="defendDesc"></span>
+        </button>
+      </div>
+      <div class="turn-hint" id="turnHint">轮到你啦，点一个招式吧。</div>
+    </section>
+
+    <section class="panel log-panel">
+      <h3>📜 战斗日志</h3>
+      <ul class="log" id="log"></ul>
+    </section>
+  </div>
+</div>
+
+<!-- Intro -->
+<div class="overlay show" id="introOverlay">
+  <div class="sheet">
+    <div class="intro-muse">
+      <div class="muse idle" aria-hidden="true">
+        <div class="horn l"></div><div class="horn r"></div>
+        <div class="arm l"></div>
+        <div class="body"><div class="shirt"></div></div>
+        <div class="collar"></div>
+        <div class="eye l"></div><div class="eye r"></div>
+        <div class="cheek l"></div><div class="cheek r"></div>
+        <div class="mouth"></div>
+        <div class="arm r"></div>
+        <div class="fan"></div>
+        <div class="foot l"></div><div class="foot r"></div>
+      </div>
+    </div>
+    <div class="game-kicker">紫色大块头装备大师</div>
+    <h1>熔炉扇舞<br>传说</h1>
+    <p class="lead">点按钮陪 Muse 打怪闯 <b>12 关</b>，赢了选装备——<b>直接穿上身，越打越壮</b>。</p>
+    <div class="intro-actions">
+      <button class="big-btn" id="startBtn" type="button">🪭 开始闯关</button>
+      <button class="ghost-btn" id="tutBtn" type="button">❓ 新手教程</button>
+    </div>
+    <p class="intro-note">📱 手机横过来玩 · 🔊 建议开声音</p>
+  </div>
+</div>
+
+<!-- Opening tutorial -->
+<div class="overlay" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+  <div class="sheet">
+    <div class="tut-step-label" id="tutStepLabel">新手教程 · 第 1 / 4 步</div>
+    <div class="tut-ico" id="tutIco" aria-hidden="true">👊</div>
+    <h2 id="tutTitle">点一个招式打怪</h2>
+    <p class="tut-text" id="tutText"></p>
+    <div class="tut-visual" id="tutVisual"></div>
+    <div class="tut-dots" id="tutDots" aria-hidden="true"></div>
+    <div class="tut-actions">
+      <button class="tut-nav" id="tutSkipBtn" type="button">跳过，直接开始</button>
+      <span class="spacer"></span>
+      <button class="tut-nav" id="tutPrevBtn" type="button">← 上一步</button>
+      <button class="big-btn tut-next" id="tutNextBtn" type="button">下一步 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Equipment choice -->
+<div class="overlay" id="choiceOverlay">
+  <div class="sheet">
+    <div class="title-tag" id="choiceTag">🎉 打赢啦！</div>
+    <h2>选一件装备带走</h2>
+    <p class="lead" id="choiceLead"></p>
+    <div class="choices" id="choices"></div>
+  </div>
+</div>
+
+
+<!-- Hidden stage portal -->
+<div class="overlay" id="portalOverlay">
+  <div class="sheet portal-sheet">
+    <div class="portal-fall" id="portalFall">🟣</div>
+    <div class="portal-crack" aria-hidden="true">⚡🕳️⚡</div>
+    <div class="title-tag">哐当！！！</div>
+    <h2 id="portalTitle">脚下的地板裂开了！</h2>
+    <p class="lead" id="portalText"></p>
+    <button class="big-btn" id="portalBtn" type="button">掉下去看看 ↓</button>
+  </div>
+</div>
+
+<!-- Result -->
+<div class="overlay" id="resultOverlay">
+  <div class="sheet">
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <div class="title-tag" id="resultTitle">装备大师本师</div>
+    <h2 id="resultHead">通关啦！</h2>
+    <p class="lead" id="resultLead"></p>
+    <div class="result-stats" id="resultStats"></div>
+    <div class="result-ach" id="resultAch"></div>
+    <button class="big-btn" id="againBtn" type="button">↻ 再来一局</button>
+  </div>
+</div>
+
+<!-- Achievements -->
+<div class="overlay" id="achOverlay">
+  <div class="sheet">
+    <div class="title-tag" id="achTag">🏆 成就 0 / 16</div>
+    <h2>成就殿堂</h2>
+    <p class="lead">打得越花哨，解锁得越多。成就在这一页里累计，重开一局也不会清零。</p>
+    <div class="ach-grid" id="achGrid"></div>
+    <button class="big-btn" id="achCloseBtn" type="button">继续战斗</button>
+  </div>
+</div>
+</div><!-- /gameShell -->
+<div id="rotateHint" aria-hidden="true">📱 把手机横过来，舞台更大哦</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var rand = function(a,b){ return a + Math.random()*(b-a); };
+  var pick = function(arr){ return arr[Math.floor(Math.random()*arr.length)]; };
+  var clamp = function(v,a,b){ return Math.max(a, Math.min(b, v)); };
+
+  var ENEMIES = [
+    {name:"抢扇子的小史莱姆", emoji:"🦠", hp:56,  atk:8,  trait:"none", scene:"🌙 夜色广场", theme:"",
+     intro:"第一关热热身，它居然想抢我的小红扇子？没门！",
+     sub:"攻击 8 · 软乎乎的，没什么本事"},
+    {name:"广场音响怪", emoji:"🔊", hp:80,  atk:10, trait:"loud", scene:"🎉 音响广场", theme:"theme-party",
+     intro:"它把音量开到最大了……我的广场舞 BGM 不能输！",
+     sub:"攻击 10 · 每 3 回合来一发音量攻击"},
+    {name:"熬夜键盘精", emoji:"⌨️", hp:102,  atk:12, trait:"combo", comboLabel:"连敲键盘", scene:"🌌 深夜书房", theme:"theme-night",
+     intro:"它敲了一晚上键盘，手速快得离谱，小心它的连招！",
+     sub:"攻击 12 · 攻击时会连敲两下"},
+    {name:"奶茶续命兽", emoji:"🧋", hp:126, atk:14, trait:"heal", scene:"🧋 奶茶店门口", theme:"theme-tea",
+     healIcon:"🧋", healText:"吨吨吨喝完一杯奶茶", healSay:"它居然当着我的面喝奶茶回血？！",
+     intro:"它抱着奶茶不撒手，血少了还会吨吨吨回血！",
+     sub:"攻击 14 · 血量过半时会喝奶茶回血"},
+    {name:"快递纸箱怪", emoji:"📦", hp:148, atk:15, trait:"shielded", shield:34, scene:"📦 快递驿站", theme:"theme-box",
+     intro:"它裹了三层纸箱当铠甲！先把它的纸箱护盾敲碎！",
+     sub:"攻击 15 · 开局有 34 点纸箱护盾，先破盾再打肉"},
+    {name:"锻造台火花怪", emoji:"🔥", hp:172, atk:16, trait:"burn", scene:"🔥 锻造熔炉边", theme:"theme-forge",
+     intro:"锻造台的火花成精了，烫手！打它要速战速决。",
+     sub:"攻击 16 · 攻击附带灼烧额外伤害"},
+    {name:"赖床闹钟怪", emoji:"⏰", hp:196, atk:17, trait:"charge", scene:"🌅 闹钟塔顶", theme:"theme-dawn",
+     chargeWarn:"闹铃越响越急，它要放大招了！下一回合记得防御！",
+     chargeHitLabel:"闹铃全开，声波大爆发",
+     intro:"它每隔两回合就蓄力，第三回合闹铃大爆发。看到它蓄力就防御！",
+     sub:"攻击 17 · 蓄力一回合后放超大招，蓄力时伤害很低"},
+    {name:"掉线小恶魔", emoji:"😈", hp:224, atk:19, trait:"dodge", scene:"📶 掉线空间", theme:"theme-glitch",
+     intro:"它动不动就掉线闪现，我的拳头老是打空……",
+     sub:"攻击 19 · 有 20% 概率闪避你的攻击"},
+    {name:"镜子迷宫怪", emoji:"🪞", hp:252, atk:22, trait:"mirror", scene:"🪞 镜子迷宫", theme:"theme-mirror",
+     intro:"它浑身都是镜子，打它它还会反弹伤害！别一口气打太狠哦。",
+     sub:"攻击 22 · 会把你 15% 的伤害反弹回来"},
+    {name:"黑心装备鉴定员", emoji:"🧙", hp:285, atk:24, trait:"steal", scene:"💰 装备鉴定所", theme:"theme-gold",
+     intro:"它说我的碎花衣只值 3 个金币？！还想偷我的护盾！",
+     sub:"攻击 24 · 攻击会偷走你的护盾"},
+    {name:"充电宝电鳗", emoji:"🔋", hp:320, atk:26, trait:"zap", scene:"⚡ 充电站", theme:"theme-electric",
+     zapLabel:"放出高压电流",
+     intro:"它浑身带电，还会偷我的扇子舞能量！能量攒满就赶紧放！",
+     sub:"攻击 26 · 每 3 回合放电并偷走 25 点扇子舞能量"},
+    {name:"熔炉大魔王 · 不掉装备", emoji:"👹", hp:480, atk:30, trait:"boss", boss:true, scene:"👑 熔炉王座", theme:"theme-boss",
+     intro:"Boss 来了！它守着熔炉死活不掉装备，今天非让它爆出来不可！",
+     sub:"👑 BOSS · 攻击 30 · 每 3 回合熔炉喷发，残血还会狂暴"}
+  ];
+
+  var EQUIP_POOL = [
+    {id:"hammerhead", ico:"🔨", name:"大铁锤头", rarity:"rare", desc:"攻击 +5。锤子大一号，底气足一截。", apply:function(p){ p.atk+=5; }},
+    {id:"sword", ico:"⚔️", name:"熔炉短剑", rarity:"rare", desc:"攻击 +3，暴击率 +6%。刚出炉的，还烫手。", apply:function(p){ p.atk+=3; p.crit+=6; }},
+    {id:"gem", ico:"💎", name:"暴击宝石", rarity:"rare", desc:"暴击率 +10%。亮闪闪的，镶在扇子上正好。", apply:function(p){ p.crit+=10; }},
+    {id:"clover", ico:"🍀", name:"幸运四叶草", rarity:"epic", desc:"暴击率 +14%，暴击伤害更狠。运气也是实力！", apply:function(p){ p.crit+=14; p.critDmg+=0.3; }},
+    {id:"shirt", ico:"🌸", name:"碎花衣加厚款", rarity:"common", desc:"生命上限 +28，并立刻回复 28 点。花纹更密，防御更强。", apply:function(p){ p.maxHp+=28; healPlayer(28); }},
+    {id:"heart", ico:"❤️", name:"大块头心脏", rarity:"rare", desc:"生命上限 +38，并立刻回复 20 点。心宽体胖，血条也长。", apply:function(p){ p.maxHp+=38; healPlayer(20); }},
+    {id:"fang", ico:"🦷", name:"吸血小虎牙", rarity:"rare", desc:"吸血 +7%。打出去的伤害能吸回来一小口。", apply:function(p){ p.lifesteal+=7; }},
+    {id:"shield", ico:"🛡️", name:"紫色能量护盾", rarity:"common", desc:"每关开局护盾 +18，先替你挨打。", apply:function(p){ p.shieldMax+=18; p.shield+=18; }},
+    {id:"fan2", ico:"🪭", name:"红扇子进阶版", rarity:"epic", desc:"扇子舞伤害 +40%，回血 +12。扇面一开，全场起舞。", apply:function(p){ p.fanMul+=0.4; p.fanHeal+=12; }},
+    {id:"shoes", ico:"👟", name:"广场舞舞鞋", rarity:"common", desc:"每次行动多攒 7 点扇子舞能量，暴击率 +4%。", apply:function(p){ p.energyGain+=7; p.crit+=4; }},
+    {id:"speaker", ico:"🎤", name:"广场舞音响", rarity:"rare", desc:"扇子舞回血 +16，并立刻获得 30 点扇子舞能量。", apply:function(p){ p.fanHeal+=16; p.energy=clamp(p.energy+30,0,100); }},
+    {id:"gloves", ico:"🧤", name:"锻造手套", rarity:"rare", desc:"锻造重锤伤害 +45%。抡起来虎虎生风。", apply:function(p){ p.hammerMul+=0.45; }},
+    {id:"chicken", ico:"🍗", name:"续命大鸡腿", rarity:"common", desc:"立刻回复 45% 生命，生命上限 +10。吃饱了才有力气跳舞。", apply:function(p){ p.maxHp+=10; healPlayer(Math.round(p.maxHp*0.45)); }},
+    {id:"magnet", ico:"🧲", name:"装备磁铁", rarity:"epic", desc:"攻击 +3，护盾 +12，吸血 +4%。好装备自己往身上吸。", apply:function(p){ p.atk+=3; p.shieldMax+=12; p.shield+=12; p.lifesteal+=4; }},
+    {id:"milktea", ico:"🥤", name:"珍珠奶茶护符", rarity:"common", desc:"防御回血效果 +60%。吨吨吨，血条往上涨。", apply:function(p){ p.defendMul+=0.6; }},
+    {id:"belt", ico:"🏋️", name:"大块头腰带", rarity:"rare", desc:"攻击 +3，生命上限 +18。勒紧腰带，干活不累。", apply:function(p){ p.atk+=3; p.maxHp+=18; healPlayer(18); }}
+  ];
+
+  /* Exclusive rewards that only drop inside hidden worlds. */
+  var HIDDEN_EQUIP = [
+    {id:"pickaxe", world:"block", ico:"⛏️", name:"钻石镐", rarity:"legend", desc:"攻击 +7，暴击率 +6%。方块世界挖出来的宝贝，敲什么都碎。", apply:function(p){ p.atk+=7; p.crit+=6; }},
+    {id:"apple", world:"block", ico:"🍎", name:"附魔金苹果", rarity:"legend", desc:"生命上限 +32，并立刻回复 55% 生命。金光闪闪，香气扑鼻。", apply:function(p){ p.maxHp+=32; healPlayer(Math.round(p.maxHp*0.55)); }},
+    {id:"blockhelm", world:"block", ico:"🧱", name:"方块头盔", rarity:"epic", desc:"护盾 +26，生命上限 +12。草方块扣头上，安全感拉满。", apply:function(p){ p.shieldMax+=26; p.shield+=26; p.maxHp+=12; healPlayer(12); }},
+    {id:"lollipop", world:"candy", ico:"🍭", name:"棒棒糖法杖", rarity:"legend", desc:"扇子舞伤害 +50%，回血 +12。挥起来全是甜味。", apply:function(p){ p.fanMul+=0.5; p.fanHeal+=12; }},
+    {id:"candyarmor", world:"candy", ico:"🍬", name:"糖果铠甲", rarity:"epic", desc:"生命上限 +34，护盾 +14。硬糖做的，敲起来叮当响。", apply:function(p){ p.maxHp+=34; healPlayer(34); p.shieldMax+=14; p.shield+=14; }},
+    {id:"cupcake", world:"candy", ico:"🧁", name:"奶油蛋糕鞋", rarity:"epic", desc:"每次行动多攒 9 点能量，暴击率 +6%，防御回血 +30%。", apply:function(p){ p.energyGain+=9; p.crit+=6; p.defendMul+=0.3; }},
+    {id:"starcloak", world:"space", ico:"⭐", name:"星星斗篷", rarity:"legend", desc:"暴击率 +12%，暴击伤害更狠。披上它，整个人都在发光。", apply:function(p){ p.crit+=12; p.critDmg+=0.35; }},
+    {id:"ufo", world:"space", ico:"🛸", name:"小飞碟伙伴", rarity:"epic", desc:"攻击 +5，吸血 +5%。它绕着你转，还会帮你打架。", apply:function(p){ p.atk+=5; p.lifesteal+=5; }},
+    {id:"mooncharm", world:"space", ico:"🌙", name:"月亮护符", rarity:"epic", desc:"护盾 +20，防御回血 +50%，立刻回复 30 点。月光罩着你。", apply:function(p){ p.shieldMax+=20; p.shield+=20; p.defendMul+=0.5; healPlayer(30); }}
+  ];
+
+  /* Hidden worlds: you fall in mid-run, fight a themed monster, win exclusive loot. */
+  var HIDDEN_WORLDS = [
+    {id:"block", name:"方块世界", emoji:"🟩", theme:"theme-block", enterSfx:"blockEnter", hitSfx:"blockHit",
+     portalTitle:"哐当！掉进满是方块的世界了！",
+     portalText:"脚下一空，Muse 抱着小红扇子直直掉了下去——<b>哐当！</b>这里的一切都是方块的：方块的草地、方块的太阳，连 Muse 自己都变得方方正正了。好像……掉进了《我的世界》？！",
+     intro:"哇，这里全是方块！小心，方块怪物过来了！",
+     enemies:[
+       {name:"方块僵尸", emoji:"🧟", trait:"none", hpMul:1.15, atkAdd:0,
+        intro:"方块僵尸摇摇晃晃走过来了，皮糙肉厚，慢慢磨它！",
+        sub:"隐藏怪物 · 血量超厚，没什么花招"},
+       {name:"嘶嘶爆炸怪", emoji:"💣", trait:"explode", hpMul:0.9, atkAdd:1,
+        intro:"它发出嘶嘶的声音……每 3 回合它会自爆，记得防御！",
+        sub:"隐藏怪物 · 每 3 回合自爆大伤害，但自己也掉血"},
+       {name:"方块骷髅射手", emoji:"💀", trait:"combo", comboLabel:"连射骨箭", hpMul:0.95, atkAdd:0,
+        intro:"方块骷髅架起弓了，骨箭一支接一支，小心连射！",
+        sub:"隐藏怪物 · 攻击时会连射两箭"}
+     ]},
+    {id:"candy", name:"糖果世界", emoji:"🍬", theme:"theme-candy", enterSfx:"candyEnter", hitSfx:"candyHit",
+     portalTitle:"哐当！掉进糖果世界了！",
+     portalText:"地板变成了软糖，Muse <b>哐当</b>一下陷了进去，拔都拔不出来。放眼望去全是棒棒糖和棉花糖，空气都是甜的——但糖果怪物可不甜！",
+     intro:"好甜的味道……但先打架，糖等会儿再吃！",
+     enemies:[
+       {name:"棒棒糖骑士", emoji:"🍭", trait:"sticky", hpMul:1.05, atkAdd:0,
+        intro:"棒棒糖骑士举着糖枪冲过来了，它的糖浆会粘走我的能量！",
+        sub:"隐藏怪物 · 攻击有概率粘走你的扇子舞能量"},
+       {name:"棉花糖云朵怪", emoji:"☁️", trait:"heal", hpMul:1.0, atkAdd:0,
+        healIcon:"🍬", healText:"啊呜吃了一大口自己的棉花糖", healSay:"它把自己吃回血了？！这也行？",
+        intro:"软绵绵的棉花糖怪，血少了还会吃自己回血！",
+        sub:"隐藏怪物 · 血量过半时会吃棉花糖回血"},
+       {name:"软糖熊", emoji:"🐻", trait:"shielded", shield:30, hpMul:1.05, atkAdd:0,
+        intro:"软糖熊裹着一层硬糖壳，先把糖壳敲碎！",
+        sub:"隐藏怪物 · 开局有 30 点硬糖护盾"}
+     ]},
+    {id:"space", name:"星空世界", emoji:"🌌", theme:"theme-space", enterSfx:"spaceEnter", hitSfx:"spaceHit",
+     portalTitle:"哐当！掉进星空世界了！",
+     portalText:"地板裂开一道星光，Muse <b>哐当</b>掉进了满天星星里，碎花衣都飘起来了。这里是星空世界，外星小怪正好奇地围过来看她的扇子！",
+     intro:"我们在星星中间哎！先打完这架，再看星星！",
+     enemies:[
+       {name:"外星小怪", emoji:"👽", trait:"alien", hpMul:0.95, atkAdd:1,
+        intro:"外星小怪瞬移来瞬移去，我的拳头老打空！",
+        sub:"隐藏怪物 · 有 25% 概率闪避你的攻击"},
+       {name:"流星怪", emoji:"☄️", trait:"charge", hpMul:1.05, atkAdd:0,
+        chargeWarn:"流星怪在蓄力加速，下一回合要撞过来了，记得防御！",
+        chargeHitLabel:"拖着火尾巴撞过来",
+        intro:"流星怪蓄力的时候慢吞吞，撞过来可疼了！",
+        sub:"隐藏怪物 · 蓄力一回合后放超大招"},
+       {name:"月球兔子", emoji:"🌝", trait:"zap", hpMul:1.0, atkAdd:0,
+        zapLabel:"洒下月光电波",
+        intro:"月球兔子会放月光电波，还偷我的扇子舞能量！",
+        sub:"隐藏怪物 · 每 3 回合放电并偷走 25 点能量"}
+     ]}
+  ];
+  var RARITY = {common:["普通","r-common"], rare:["稀有","r-rare"], epic:["史诗","r-epic"], legend:["✦ 传说","r-legend"]};
+
+  /* Equipment slots + how each piece changes Muse's body / look. */
+  var SLOT_DEFS = [
+    ["weapon","⚔️ 武器"], ["armor","🛡️ 防具"], ["accessory","💎 饰品"],
+    ["fan","🪭 扇子"], ["shoes","👟 鞋子"], ["body","💪 身体强化"]
+  ];
+  var ITEM_META = {
+    hammerhead:{slot:"weapon",    look:"大铁锤背在背后，手臂肌肉变大了"},
+    sword:     {slot:"weapon",    look:"熔炉短剑插在背后，肌肉和幸运微光一起涨"},
+    gloves:    {slot:"weapon",    look:"双手戴上锻造手套，胳膊肌肉鼓起来了"},
+    shirt:     {slot:"armor",     look:"碎花衣加厚成铠甲，肩上多了金肩甲，体型变壮"},
+    shield:    {slot:"armor",     look:"身边罩上了一层紫色能量护盾泡泡"},
+    belt:      {slot:"armor",     look:"腰上系了大块头腰带，肌肉和体型一起涨"},
+    gem:       {slot:"accessory", look:"额头镶上暴击宝石，头顶冒起幸运光环"},
+    clover:    {slot:"accessory", look:"头上别了四叶草发卡，幸运光环更亮了"},
+    magnet:    {slot:"accessory", look:"装备磁铁绕着身体转，肌肉和护盾一起涨"},
+    milktea:   {slot:"accessory", look:"左手端上了一杯珍珠奶茶"},
+    fan2:      {slot:"fan",       look:"红扇子变大一圈，还镶了金边"},
+    speaker:   {slot:"fan",       look:"脚边摆上广场舞音响，扇子更华丽了"},
+    shoes:     {slot:"shoes",     look:"换上了发光的红色广场舞舞鞋"},
+    heart:     {slot:"body",      look:"胸口亮起一颗大心脏，体型变大了"},
+    fang:      {slot:"body",      look:"嘴里长出了两颗吸血小虎牙"},
+    chicken:   {slot:"body",      look:"大鸡腿下肚，肚子圆了一圈"},
+    pickaxe:   {slot:"weapon",    look:"左手多了把钻石镐，肌肉又涨了一圈"},
+    apple:     {slot:"body",      look:"头顶飘着一颗金光闪闪的附魔金苹果"},
+    blockhelm: {slot:"armor",     look:"头上扣了个草方块头盔，方方正正"},
+    lollipop:  {slot:"fan",       look:"左手举着棒棒糖法杖，扇子更华丽了"},
+    candyarmor:{slot:"armor",     look:"胸前穿上了亮晶晶的糖果铠甲"},
+    cupcake:   {slot:"shoes",     look:"脚上换了奶油蛋糕鞋，跑起来带甜味"},
+    starcloak: {slot:"accessory", look:"肩上披了星星斗篷，整个人在发光"},
+    ufo:       {slot:"accessory", look:"小飞碟绕着头顶转圈圈"},
+    mooncharm: {slot:"accessory", look:"胸前挂上了月亮护符，月光罩着她"}
+  };
+  EQUIP_POOL.concat(HIDDEN_EQUIP).forEach(function(it){
+    var m = ITEM_META[it.id] || {};
+    it.slot = m.slot || "accessory";
+    it.look = m.look || "样子变了";
+  });
+
+  var LINES = {
+    atk:["看拳！这可是大块头的拳头！","碎花衣一抖，拳头就到！","别躲，陪我练练手！","这一拳，替下鱼打的！"],
+    hammer:["锻造重锤！装备大师的看家本领！","八十！八十！","这一锤下去，装备都得爆出来！"],
+    fan:["音乐起——广场舞时间到！","扇子一开，烦恼拜拜！","跟我一起摇摆~","这舞步，我可是练过的！"],
+    defend:["先喘口气，血条自己会涨的。","稳住，温柔女声也要讲策略。","我先补补妆……啊不，补补血。"],
+    crit:["暴击！看到没，这就是大块头的爆发！","哇哦，这一下我自己都吓一跳！"],
+    hurt:["哎哟！我的碎花衣！","疼疼疼……但我不哭，我是温柔女声。","好家伙，下手挺黑啊。"],
+    dodge:["咦？人呢？又掉线了！","打空了……它闪得比我广场舞转圈还快。"],
+    win:["赢啦！装备快拿来！","哼哼，紫色大块头可不是白叫的。","下一关，继续陪我打！"],
+    lowhp:["血条有点危险……但我还能跳！","撑住撑住，扇子舞马上就好！"]
+  };
+
+
+  /* ================= Sound (synthesized, no audio files) ================= */
+  var AC = null, muted = false;
+  function audio(){
+    if(muted) return null;
+    if(!AC){
+      try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; }
+    }
+    if(AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(freq, dur, type, vol, delay, slideTo){
+    var ac = audio(); if(!ac) return;
+    var t = ac.currentTime + (delay || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noiseHit(dur, vol, freq, delay){
+    var ac = audio(); if(!ac) return;
+    var t = ac.currentTime + (delay || 0);
+    var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    var buf = ac.createBuffer(1, len, ac.sampleRate);
+    var data = buf.getChannelData(0);
+    for(var i=0;i<len;i++) data[i] = (Math.random()*2 - 1) * (1 - i/len);
+    var src = ac.createBufferSource(); src.buffer = buf;
+    var f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 0.8;
+    var g = ac.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(ac.destination);
+    src.start(t);
+  }
+  var SFX = {
+    click:  function(){ tone(660, .09, "triangle", .10, 0, 880); },
+    atk:    function(){ noiseHit(.14, .20, 900); tone(180, .16, "sine", .22, 0, 70); },
+    crit:   function(){ noiseHit(.18, .26, 1600); tone(880, .22, "square", .10, 0, 1760);
+                        tone(1568, .3, "triangle", .14, .05); tone(2093, .34, "triangle", .10, .11); },
+    hammer: function(){ noiseHit(.3, .3, 300); tone(110, .42, "sine", .34, 0, 42);
+                        tone(523, .28, "triangle", .10, .02, 392); tone(784, .22, "triangle", .07, .05); },
+    fan:    function(){ var notes=[523,587,659,784,880,1047,880,1047];
+                        notes.forEach(function(n,i){ tone(n, .24, "triangle", .15, i*.11); });
+                        noiseHit(.5, .07, 2400, .1); },
+    defend: function(){ tone(392, .3, "sine", .14, 0, 523); tone(659, .36, "sine", .12, .12);
+                        tone(784, .4, "triangle", .10, .24); },
+    heal:   function(){ tone(659, .22, "sine", .11); tone(880, .3, "sine", .11, .1); },
+    hurt:   function(){ noiseHit(.16, .18, 500); tone(220, .22, "sawtooth", .10, 0, 110); },
+    block:  function(){ tone(1047, .18, "triangle", .12); tone(1319, .22, "triangle", .09, .06); },
+    dodge:  function(){ noiseHit(.22, .14, 2600); tone(1200, .2, "sine", .07, 0, 500); },
+    equip:  function(){ tone(659, .18, "triangle", .14); tone(880, .2, "triangle", .14, .09);
+                        tone(1319, .34, "triangle", .15, .18); },
+    epic:   function(){ [784,988,1175,1568].forEach(function(n,i){ tone(n, .3, "triangle", .14, i*.09); }); },
+    win:    function(){ [523,659,784,1047].forEach(function(n,i){ tone(n, .32, "triangle", .16, i*.13); });
+                        tone(1319, .55, "triangle", .15, .55); },
+    lose:   function(){ [392,330,262,196].forEach(function(n,i){ tone(n, .38, "triangle", .14, i*.2); }); },
+    boss:   function(){ tone(98, .7, "sawtooth", .16, 0, 65); tone(147, .7, "sawtooth", .10, .08, 98);
+                        noiseHit(.6, .12, 220, .05); },
+    ach:    function(){ tone(988, .2, "triangle", .15); tone(1319, .24, "triangle", .15, .1);
+                        tone(1760, .45, "triangle", .16, .2); },
+    portal: function(){ tone(1400, .55, "sine", .14, 0, 160); noiseHit(.35, .22, 240, .42);
+                        tone(82, .5, "sine", .32, .42, 40); tone(196, .3, "triangle", .12, .5, 130); },
+    blockEnter: function(){ [262,330,392,523].forEach(function(n,i){ tone(n, .16, "square", .07, i*.11); });
+                        noiseHit(.12, .14, 700, .46); tone(392, .3, "square", .08, .5); },
+    blockHit: function(){ noiseHit(.09, .18, 1100); tone(330, .1, "square", .07, 0, 220); },
+    candyEnter: function(){ [659,784,880,1047,1319].forEach(function(n,i){ tone(n, .2, "sine", .13, i*.1, n*1.12); }); },
+    candyHit: function(){ tone(880, .14, "sine", .12, 0, 1320); noiseHit(.08, .08, 3000); },
+    spaceEnter: function(){ tone(440, .7, "sine", .13, 0, 1320); tone(660, .7, "sine", .08, .12, 1760);
+                        [1568,2093,2637].forEach(function(n,i){ tone(n, .3, "triangle", .08, .35+i*.13); }); },
+    spaceHit: function(){ tone(1568, .18, "sine", .09, 0, 784); },
+    mirror: function(){ [2093,2637,3136].forEach(function(n,i){ tone(n, .22, "triangle", .09, i*.05); });
+                        noiseHit(.14, .1, 5200); },
+    alarm:  function(){ tone(1047, .14, "square", .09); tone(1047, .14, "square", .09, .2);
+                        tone(1319, .2, "square", .09, .4); },
+    zap:    function(){ tone(1400, .3, "sawtooth", .1, 0, 180); noiseHit(.26, .16, 3400); },
+    shieldBreak: function(){ noiseHit(.22, .24, 1800); tone(784, .26, "triangle", .12, .02, 392); },
+    explode:function(){ noiseHit(.55, .34, 160); tone(70, .6, "sine", .36, 0, 34);
+                        noiseHit(.3, .18, 500, .06); },
+    legend: function(){ [523,659,784,1047,1319,1568].forEach(function(n,i){ tone(n, .34, "triangle", .15, i*.1); }); }
+  };
+  function sfx(name){ try{ if(SFX[name]) SFX[name](); }catch(e){} }
+
+  /* ================= Achievements ================= */
+  var ACH_DEFS = [
+    {id:"firstWin",  ico:"🌱", name:"初露锋芒",   desc:"打赢任意一关，扇子舞正式开场。"},
+    {id:"firstCrit", ico:"💥", name:"暴击！",     desc:"打出人生第一发暴击。"},
+    {id:"crit5",     ico:"⚡", name:"暴击大师",   desc:"累计打出 5 次暴击。"},
+    {id:"hammer5",   ico:"🔨", name:"八十！八十！", desc:"累计抡起锻造重锤 5 次。"},
+    {id:"fan3",      ico:"🪭", name:"广场舞 C 位", desc:"累计释放广场舞扇子舞 3 次。"},
+    {id:"defend5",   ico:"🧘", name:"养生达人",   desc:"累计防御回血 5 次，稳住就是赢。"},
+    {id:"noDamage",  ico:"🛡️", name:"毫发无伤",   desc:"一整关不掉一滴血就打赢。"},
+    {id:"collector", ico:"🎒", name:"装备收藏家", desc:"一局里收集 5 件装备。"},
+    {id:"epic",      ico:"🌟", name:"史诗降临",   desc:"选到一件史诗装备。"},
+    {id:"muscle",    ico:"💪", name:"肌肉猛女",   desc:"攻击堆到 28 点，肱二头肌拉满。"},
+    {id:"tanky",     ico:"❤️", name:"血条很长",   desc:"生命上限堆到 180 点。"},
+    {id:"champion",  ico:"👑", name:"熔炉终结者", desc:"打败熔炉大魔王，通关《熔炉扇舞传说》！"},
+    {id:"hiddenFirst", ico:"🕳️", name:"哐当！掉下去了", desc:"第一次掉进隐藏世界。"},
+    {id:"blockWin",  ico:"⛏️", name:"方块世界居民", desc:"在方块世界打赢方块怪物，带走传说装备。"},
+    {id:"hidden2",   ico:"🗺️", name:"隐藏世界探险家", desc:"累计掉进 2 个不同的隐藏世界。"},
+    {id:"hiddenAll", ico:"🌈", name:"三界穿梭者", desc:"方块、糖果、星空，3 个隐藏世界全都去过。"}
+  ];
+  var achUnlocked = {}, achQueue = [], achShowing = false;
+  var SES = {crits:0, hammers:0, fans:0, defends:0, hiddenWorlds:{}};
+  function achCount(){ return ACH_DEFS.filter(function(a){ return achUnlocked[a.id]; }).length; }
+  function refreshAchBtn(){ $("achCount").textContent = achCount() + "/" + ACH_DEFS.length; }
+  function unlock(id){
+    if(achUnlocked[id]) return;
+    var def = null;
+    ACH_DEFS.forEach(function(a){ if(a.id === id) def = a; });
+    if(!def) return;
+    achUnlocked[id] = true;
+    refreshAchBtn();
+    log("🏆 成就解锁：<b>" + def.ico + " " + def.name + "</b>——" + def.desc, "good");
+    achQueue.push(def);
+    showNextAch();
+  }
+  function showNextAch(){
+    if(achShowing || !achQueue.length) return;
+    achShowing = true;
+    var def = achQueue.shift();
+    $("achToastIco").textContent = def.ico;
+    $("achToastName").textContent = def.name;
+    $("achToastDesc").textContent = def.desc + "（" + achCount() + "/" + ACH_DEFS.length + "）";
+    $("achToast").classList.add("show");
+    sfx("ach");
+    setTimeout(function(){
+      $("achToast").classList.remove("show");
+      setTimeout(function(){ achShowing = false; showNextAch(); }, 480);
+    }, 2600);
+  }
+  function checkAchievements(){
+    if(!G) return;
+    var p = G.player;
+    if(SES.crits >= 1) unlock("firstCrit");
+    if(SES.crits >= 5) unlock("crit5");
+    if(SES.hammers >= 5) unlock("hammer5");
+    if(SES.fans >= 3) unlock("fan3");
+    if(SES.defends >= 5) unlock("defend5");
+    if(G.bag.length >= 5) unlock("collector");
+    if(p.atk >= 28) unlock("muscle");
+    if(p.maxHp >= 180) unlock("tanky");
+  }
+  function renderAchievements(){
+    $("achTag").textContent = "🏆 成就 " + achCount() + " / " + ACH_DEFS.length;
+    $("achGrid").innerHTML = ACH_DEFS.map(function(a){
+      var un = !!achUnlocked[a.id];
+      return '<div class="ach ' + (un ? "unlocked" : "locked") + '">' +
+        '<div class="aico">' + (un ? a.ico : "🔒") + '</div>' +
+        '<div><div class="an">' + a.name + '</div><div class="ad">' + a.desc + '</div>' +
+        '<div class="ast">' + (un ? "✦ 已解锁" : "未解锁") + "</div></div></div>";
+    }).join("");
+  }
+
+  /* ================= Loading screen ================= */
+  (function loading(){
+    var steps = ["点燃熔炉中","锻造大铁锤中","熨碎花衣中","擦亮小红扇子中","给音响充电中","排练广场舞中"];
+    var tips = [
+      "💡 小提示：手机横过来玩，舞台更大、按钮更好点。",
+      "💡 小提示：选力量装备，Muse 会真的长肌肉。",
+      "💡 小提示：普通攻击能攒扇子舞能量，满 60 就能放大招。",
+      "💡 小提示：锻造重锤伤害超高，但要冷却 3 回合。",
+      "💡 小提示：一整关不掉血打赢，能解锁「毫发无伤」成就。",
+      "💡 小提示：血量危险时别硬拼，防御回血还能减半伤害。",
+      "💡 小提示：打着打着地板可能会哐当裂开，掉进方块世界哦。",
+      "💡 小提示：隐藏世界里有传说装备，钻石镐、附魔金苹果都在那儿。"
+    ];
+    var pct = 0, ti = 0;
+    var tipTimer = setInterval(function(){
+      ti = (ti + 1) % tips.length;
+      $("loadTip").textContent = tips[ti];
+    }, 900);
+    var timer = setInterval(function(){
+      pct = Math.min(100, pct + 4 + Math.random() * 9);
+      $("loadFill").style.width = pct + "%";
+      $("loadPct").textContent = Math.floor(pct) + "%";
+      $("loadStep").textContent = steps[Math.min(steps.length - 1, Math.floor(pct / 100 * steps.length))];
+      if(pct >= 100){
+        clearInterval(timer); clearInterval(tipTimer);
+        $("loadStep").textContent = "准备好啦！";
+        setTimeout(function(){ $("loader").classList.add("done"); }, 380);
+      }
+    }, 110);
+  })();
+
+  var G = null;
+  var busy = false;
+  var lastStatsHtml = "", lastBagHtml = null;
+
+  function newPlayer(){
+    return { maxHp:122, hp:122, atk:16, crit:10, critDmg:1.8, lifesteal:0,
+             shield:0, shieldMax:0, energy:0, energyGain:0, startEnergy:0,
+             fanMul:1, fanHeal:0, hammerMul:1, defendMul:1 };
+  }
+
+  function say(text){ $("speechText").textContent = text; }
+
+  function log(html, cls){
+    var li = document.createElement("li");
+    if(cls) li.className = cls;
+    li.innerHTML = html;
+    var box = $("log");
+    box.insertBefore(li, box.firstChild);
+    while(box.children.length > 40) box.removeChild(box.lastChild);
+  }
+
+  function floatNum(overEnemy, text, cls){
+    var arena = $("arena");
+    var el = document.createElement("div");
+    el.className = "float-num " + cls;
+    el.textContent = text;
+    el.style.left = overEnemy ? rand(68,82)+"%" : rand(16,30)+"%";
+    el.style.top = overEnemy ? "30%" : "34%";
+    arena.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 1100);
+  }
+
+  function burst(overEnemy){
+    var arena = $("arena");
+    var colors = ["#fde047","#f472b6","#a78bfa","#4ade80","#38bdf8","#fb923c","#ffffff"];
+    for(var i=0;i<18;i++){
+      var s = document.createElement("span");
+      s.className = "burst-piece";
+      s.style.background = colors[i % colors.length];
+      s.style.left = overEnemy ? "75%" : "23%";
+      s.style.top = "38%";
+      var ang = Math.random()*Math.PI*2, dist = 55 + Math.random()*105;
+      s.style.setProperty("--dx", Math.round(Math.cos(ang)*dist) + "px");
+      s.style.setProperty("--dy", Math.round(Math.sin(ang)*dist - 46) + "px");
+      s.style.setProperty("--rot", Math.round(rand(-320,320)) + "deg");
+      arena.appendChild(s);
+      (function(el){ setTimeout(function(){ el.remove(); }, 980); })(s);
+    }
+  }
+
+  function animate(el, cls, ms){
+    el.classList.remove("idle", cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(function(){
+      el.classList.remove(cls);
+      if(!el.classList.contains("dead")) el.classList.add("idle");
+    }, ms || 600);
+  }
+
+  function healPlayer(n){
+    var p = G.player;
+    var before = p.hp;
+    p.hp = clamp(p.hp + n, 0, p.maxHp);
+    return p.hp - before;
+  }
+
+  var formText = "初始形态 · 红色碎花衣 + 小红扇子";
+
+  /* Body morphs + worn gear, derived from stats and collected equipment. */
+  function updateAppearance(){
+    var p = G.player;
+    var counts = {};
+    G.bag.forEach(function(b){ counts[b.id] = (counts[b.id] || 0) + 1; });
+    var has = function(id){ return (counts[id] || 0) > 0; };
+
+    var powerScore = (p.atk - 16) + (counts.gloves || 0) * 4;
+    var musc = powerScore >= 12 ? 3 : powerScore >= 7 ? 2 : powerScore >= 3 ? 1 : 0;
+    var bulkScore = (p.maxHp - 122) + (counts.chicken || 0) * 18;
+    var bulk = bulkScore >= 75 ? 3 : bulkScore >= 45 ? 2 : bulkScore >= 18 ? 1 : 0;
+    var critLv = p.crit >= 36 ? 3 : p.crit >= 26 ? 2 : p.crit >= 16 ? 1 : 0;
+    var fanLv = (counts.fan2 || 0) + (counts.speaker || 0) + (counts.lollipop || 0);
+
+    var el = $("museChar");
+    [1,2,3].forEach(function(n){
+      el.classList.toggle("musc" + n, musc === n);
+      el.classList.toggle("bulk" + n, bulk === n);
+      el.classList.toggle("crit" + n, critLv === n);
+    });
+    el.classList.toggle("has-hammerhead", has("hammerhead"));
+    el.classList.toggle("has-sword", has("sword"));
+    el.classList.toggle("has-shirt", has("shirt"));
+    el.classList.toggle("has-heart", has("heart"));
+    el.classList.toggle("has-fang", has("fang"));
+    el.classList.toggle("has-gem", has("gem"));
+    el.classList.toggle("has-clover", has("clover"));
+    el.classList.toggle("has-belt", has("belt"));
+    el.classList.toggle("has-shield", p.shieldMax > 0);
+    el.classList.toggle("shield-strong", p.shieldMax >= 30);
+    el.classList.toggle("has-gloves", has("gloves"));
+    el.classList.toggle("has-milktea", has("milktea"));
+    el.classList.toggle("has-magnet", has("magnet"));
+    el.classList.toggle("has-speaker", has("speaker"));
+    el.classList.toggle("speedy", has("shoes") || has("cupcake"));
+    el.classList.toggle("has-pickaxe", has("pickaxe"));
+    el.classList.toggle("has-apple", has("apple"));
+    el.classList.toggle("has-blockhelm", has("blockhelm"));
+    el.classList.toggle("has-lollipop", has("lollipop"));
+    el.classList.toggle("has-candyarmor", has("candyarmor"));
+    el.classList.toggle("has-cupcake", has("cupcake"));
+    el.classList.toggle("has-starcloak", has("starcloak"));
+    el.classList.toggle("has-ufo", has("ufo"));
+    el.classList.toggle("has-mooncharm", has("mooncharm"));
+    el.classList.toggle("fan-plus", fanLv === 1);
+    el.classList.toggle("fan-max", fanLv >= 2);
+
+    var parts = [];
+    if(musc) parts.push("💪 肌肉 Lv" + musc);
+    if(bulk) parts.push("🍗 体型 Lv" + bulk);
+    if(critLv) parts.push("✨ 幸运光环 Lv" + critLv);
+    if(p.shieldMax > 0) parts.push("🛡️ 能量护盾");
+    if(fanLv) parts.push("🪭 扇子强化" + (fanLv >= 2 ? " MAX" : ""));
+    if(has("fang")) parts.push("🦷 小虎牙");
+    var hiddenLoot = G.bag.filter(function(b){ return b.world; }).length;
+    if(hiddenLoot) parts.push("🎁 隐藏装备 ×" + hiddenLoot);
+    formText = parts.length ? parts.join(" · ") : "初始形态 · 红色碎花衣 + 小红扇子";
+    $("formLabel").textContent = formText;
+    return formText;
+  }
+
+  function render(){
+    var p = G.player, e = G.enemy;
+    updateAppearance();
+    $("stageLabel").innerHTML = G.inHidden
+      ? "🕳️ <b>隐藏关卡</b> · " + G.inHidden.emoji + " " + G.inHidden.name
+      : "第 <b>" + (G.stage + 1) + "</b> / " + ENEMIES.length + " 关";
+    var dots = $("dots");
+    if(dots.children.length !== ENEMIES.length){
+      dots.innerHTML = "";
+      for(var i=0;i<ENEMIES.length;i++){
+        var d = document.createElement("div");
+        d.className = "dot" + (i===ENEMIES.length-1 ? " boss" : "");
+        dots.appendChild(d);
+      }
+    }
+    var clearedMain = G.inHidden ? G.pendingNext : G.stage;
+    for(var i=0;i<ENEMIES.length;i++){
+      dots.children[i].classList.toggle("done", i < clearedMain);
+      dots.children[i].classList.toggle("now", i === clearedMain);
+    }
+    var php = clamp(p.hp / p.maxHp * 100, 0, 100);
+    var pf = $("playerHpFill");
+    pf.style.width = php + "%";
+    pf.className = "hpfill" + (php <= 25 ? " low" : php <= 50 ? " mid" : "");
+    $("playerHpText").innerHTML = "❤️ " + Math.ceil(p.hp) + " / " + p.maxHp +
+      (p.shield > 0 ? ' <span class="shield-tag">🛡️ 护盾 ' + Math.ceil(p.shield) + "</span>" : "");
+    var ef = $("energyFill");
+    ef.style.width = clamp(p.energy / 60 * 100, 0, 100) + "%";
+    ef.className = "energyfill" + (p.energy >= 60 ? " full" : "");
+    $("energyText").textContent = p.energy >= 60
+      ? "🪭 扇子舞能量满啦，快释放！"
+      : "🪭 扇子舞能量 " + Math.floor(p.energy) + " / 60";
+
+    var ehp = clamp(e.hp / e.maxHp * 100, 0, 100);
+    var ehf = $("enemyHpFill");
+    ehf.style.width = ehp + "%";
+    ehf.className = "hpfill" + (ehp <= 25 ? " low" : ehp <= 50 ? " mid" : "");
+    $("enemyHpText").innerHTML = "❤️ " + Math.max(0, Math.ceil(e.hp)) + " / " + e.maxHp +
+      (e.shield > 0 ? ' <span class="shield-tag">🛡️ 护盾 ' + Math.ceil(e.shield) + "</span>" : "");
+    $("enemyName").textContent = (e.boss ? "👑 " : "") + e.name;
+    $("enemySub").textContent = e.sub;
+
+    var statsHtml =
+      '<div class="stat"><span>⚔️ 攻击</span>' + p.atk + '</div>' +
+      '<div class="stat"><span>💥 暴击</span>' + p.crit + '%</div>' +
+      '<div class="stat"><span>🛡️ 护盾</span>' + p.shieldMax + '</div>' +
+      '<div class="stat"><span>🦷 吸血</span>' + p.lifesteal + '%</div>' +
+      '<div class="stat"><span>❤️ 生命上限</span>' + p.maxHp + '</div>';
+    if(statsHtml !== lastStatsHtml){ lastStatsHtml = statsHtml; $("stats").innerHTML = statsHtml; }
+
+    var slotName = {};
+    SLOT_DEFS.forEach(function(sd){ slotName[sd[0]] = sd[1]; });
+    var bagHtml = '<div class="bag-row"><span class="bag-label">🎒 装备栏</span>' +
+      (G.bag.length
+        ? G.bag.map(function(b){
+            return '<span class="bag-chip" title="' + (slotName[b.slot] || "") + '">' +
+              b.ico + " " + b.name + "</span>";
+          }).join("")
+        : '<span class="bag-empty">还没有装备 · 打赢一关三选一，都穿在身上</span>') +
+      "</div>";
+    if(bagHtml !== lastBagHtml){ lastBagHtml = bagHtml; $("bag").innerHTML = bagHtml; }
+
+    $("atkDesc").textContent = "造成约 " + p.atk + " 点伤害，攒 18 点扇子舞能量。";
+    $("hammerTitle").textContent = G.hammerCd > 0 ? "锻造重锤（冷却 " + G.hammerCd + "）" : "锻造重锤";
+    $("hammerDesc").textContent = G.hammerCd > 0
+      ? "还在冷却，再等 " + G.hammerCd + " 回合就能抡了。"
+      : "造成约 " + Math.round(p.atk * 1.9 * p.hammerMul) + " 点伤害，冷却 3 回合。";
+    $("fanDesc").textContent = p.energy >= 60
+      ? "能量满啦！造成约 " + Math.round(p.atk * 1.6 * p.fanMul) + " 点伤害并回复 " + (18 + p.fanHeal) + " 点生命。"
+      : "能量 " + Math.floor(p.energy) + "/60，攒满后造成大伤害并回血。";
+    var dHeal = Math.round((12 + p.maxHp * 0.05) * p.defendMul * Math.pow(0.5, G.defendStreak));
+    $("defendDesc").textContent = "回复 " + dHeal + " 点生命 + 10 护盾，敌人的下一击减半。" +
+      (G.defendStreak > 0 ? "（连用效果减半）" : "");
+
+    var over = G.over;
+    $("btnAtk").disabled = busy || over;
+    $("btnHammer").disabled = busy || over || G.hammerCd > 0;
+    $("btnFan").disabled = busy || over || p.energy < 60;
+    $("btnFan").classList.toggle("fan-ready", !busy && !over && p.energy >= 60);
+    $("btnDefend").disabled = busy || over;
+  }
+
+  function makeEnemy(def, hp, atk){
+    return { name:def.name, emoji:def.emoji, hp:hp, maxHp:hp, atk:atk,
+             trait:def.trait, sub:def.sub, boss:!!def.boss, shield:def.shield || 0,
+             comboLabel:def.comboLabel, healIcon:def.healIcon, healText:def.healText,
+             healSay:def.healSay, chargeWarn:def.chargeWarn, chargeHitLabel:def.chargeHitLabel,
+             zapLabel:def.zapLabel, turn:0, healedOnce:false, enraged:false };
+  }
+
+  function startStage(idx){
+    var def = ENEMIES[idx];
+    G.stage = idx;
+    G.inHidden = null;
+    G.enemy = makeEnemy(def, def.hp, def.atk);
+    $("arena").className = "arena" + (def.theme ? " " + def.theme : "");
+    $("museChar").classList.remove("blocky");
+    G.hammerCd = 0;
+    G.defendStreak = 0;
+    G.defending = false;
+    G.stageDamage = 0;
+    G.player.shield = G.player.shieldMax;
+    G.player.energy = clamp(G.player.energy, 0, 100);
+    var ec = $("enemyChar");
+    ec.textContent = def.emoji;
+    ec.className = "enemy-emoji idle" + (def.boss ? " boss" : "");
+    say(def.intro);
+    if(def.boss) sfx("boss");
+    log("⚔️ <b>第 " + (idx+1) + " 关 · " + (def.scene || "") + "</b>：" + def.emoji + " <b>" + def.name + "</b> 出现了！（生命 " + def.hp + "，攻击 " + def.atk + "）");
+    $("turnHint").textContent = "轮到你啦，点一个招式吧。";
+    render();
+  }
+
+
+  /* ---------- Hidden worlds ---------- */
+  var pendingPortal = null;
+  function worldById(id){
+    for(var i=0;i<HIDDEN_WORLDS.length;i++) if(HIDDEN_WORLDS[i].id === id) return HIDDEN_WORLDS[i];
+    return null;
+  }
+  function decideHidden(next){
+    if(next < 2 || next >= ENEMIES.length) return null;
+    /* The block world always swallows you once, somewhere in stages 4-6. */
+    if(G.hiddenCount === 0 && next === G.hiddenPlan) return worldById("block");
+    if(G.hiddenCount >= 1 && G.hiddenCount < 3 && next >= 7){
+      var remaining = HIDDEN_WORLDS.filter(function(w){ return !G.hiddenSeen[w.id]; });
+      if(!remaining.length) return null;
+      if(next >= 10 && G.hiddenCount < 2) return pick(remaining);
+      if(Math.random() < (G.hiddenCount >= 2 ? 0.18 : 0.32)) return pick(remaining);
+    }
+    return null;
+  }
+  function maybePortal(next){
+    var world = decideHidden(next);
+    if(!world){ startStage(next); return; }
+    pendingPortal = { world:world, next:next };
+    sfx("portal");
+    var a = $("arena"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
+    $("portalFall").textContent = world.emoji;
+    $("portalTitle").textContent = world.portalTitle;
+    $("portalText").innerHTML = world.portalText +
+      "<br><b>打赢隐藏怪物，能三选一拿一件隐藏世界专属装备！</b>";
+    say("哐当！！！地板裂了，我要掉下去了——");
+    log("🕳️ <b>哐当！</b>脚下的地板裂开了，Muse 掉向了 <b>" + world.emoji + " " + world.name + "</b>！", "bad");
+    $("portalOverlay").classList.add("show");
+  }
+  function startHidden(world, next){
+    G.inHidden = world;
+    G.pendingNext = next;
+    G.hiddenCount++;
+    G.hiddenSeen[world.id] = true;
+    SES.hiddenWorlds[world.id] = true;
+    unlock("hiddenFirst");
+    var distinct = Object.keys(SES.hiddenWorlds).length;
+    if(distinct >= 2) unlock("hidden2");
+    if(distinct >= 3) unlock("hiddenAll");
+    var def = pick(world.enemies);
+    var base = ENEMIES[next];
+    var hp = Math.round(base.hp * 0.92 * (def.hpMul || 1));
+    var atk = Math.max(8, base.atk - 1 + (def.atkAdd || 0));
+    G.enemy = makeEnemy(def, hp, atk);
+    G.hammerCd = 0;
+    G.defendStreak = 0;
+    G.defending = false;
+    G.stageDamage = 0;
+    G.player.shield = G.player.shieldMax;
+    $("arena").className = "arena " + world.theme;
+    $("museChar").classList.toggle("blocky", world.id === "block");
+    var ec = $("enemyChar");
+    ec.textContent = def.emoji;
+    ec.className = "enemy-emoji idle" + (world.id === "block" ? " blocky" : "");
+    sfx(world.enterSfx);
+    say(def.intro || world.intro);
+    log("🕳️ <b>隐藏关卡 · " + world.emoji + " " + world.name + "</b>：" + def.emoji + " <b>" + def.name + "</b> 出现了！（生命 " + hp + "，攻击 " + atk + "）打赢有专属装备！", "good");
+    $("turnHint").textContent = "隐藏关卡！轮到你啦，点一个招式吧。";
+    render();
+  }
+  function exitHidden(){
+    var world = G.inHidden, next = G.pendingNext;
+    G.inHidden = null;
+    log("✨ 一道光把 Muse 送回了广场，继续闯第 <b>" + (next+1) + "</b> 关！", "good");
+    say("回来了回来了！刚才那个世界也太神奇了，继续闯关！");
+    startStage(next);
+  }
+
+  function newGame(){
+    G = { player:newPlayer(), stage:0, enemy:null, bag:[], over:false,
+          hammerCd:0, defendStreak:0, defending:false,
+          inHidden:null, pendingNext:0, hiddenCount:0, hiddenSeen:{},
+          hiddenPlan:3 + Math.floor(Math.random() * 3),
+          stats:{turns:0, dealt:0, taken:0, crits:0} };
+    busy = false;
+    pendingPortal = null;
+    $("portalOverlay").classList.remove("show");
+    $("log").innerHTML = "";
+    $("introOverlay").classList.remove("show");
+    $("choiceOverlay").classList.remove("show");
+    $("resultOverlay").classList.remove("show");
+    $("equipBanner").classList.remove("show");
+    log("🟣 Muse 抖了抖红色碎花衣，举起小红扇子：<b>“这次不用按住 WASD，点按钮就能陪我打！”</b>", "good");
+    startStage(0);
+  }
+
+  function gainEnergy(n){
+    G.player.energy = clamp(G.player.energy + n + G.player.energyGain, 0, 100);
+  }
+
+  function dealDamage(base, opts){
+    opts = opts || {};
+    var p = G.player, e = G.enemy;
+    if((e.trait === "dodge" && Math.random() < 0.20) ||
+       (e.trait === "alien" && Math.random() < 0.25)){
+      sfx("dodge");
+      floatNum(true, "闪避！", "info");
+      log(e.emoji + " " + e.name + (e.trait === "alien" ? " 瞬移闪开" : " 掉线闪现") + "，<b>躲开了</b>这一击！", "bad");
+      say(pick(LINES.dodge));
+      return 0;
+    }
+    var crit = Math.random() * 100 < p.crit;
+    var dmg = Math.round(base * rand(0.9, 1.1) * (crit ? p.critDmg : 1));
+    var absorbed = 0;
+    if(e.shield > 0){
+      absorbed = Math.min(e.shield, dmg);
+      e.shield -= absorbed;
+      dmg -= absorbed;
+      if(e.shield <= 0){
+        sfx("shieldBreak");
+        floatNum(true, "护盾碎了！", "info");
+        log("💥 " + e.name + " 的护盾被<b>敲碎了</b>！接下来拳拳到肉！", "good");
+      }
+    }
+    e.hp -= dmg;
+    G.stats.dealt += dmg + absorbed;
+    if(crit){ G.stats.crits++; SES.crits++; sfx("crit"); say(pick(LINES.crit)); }
+    floatNum(true, absorbed && dmg === 0 ? "护盾 -" + absorbed
+      : (crit ? "暴击 " : "") + "-" + dmg, crit ? "crit" : "dmg");
+    animate($("enemyChar"), "hurt", 500);
+    log((opts.icon || "👊") + " Muse " + opts.verb + "，造成 <b>" + dmg + "</b> 点伤害" +
+      (absorbed ? "（护盾挡下 " + absorbed + "）" : "") + (crit ? "（💥暴击！）" : "") + "。");
+    if(e.trait === "mirror" && e.hp > 0 && dmg > 0){
+      var reflect = Math.max(1, Math.round(dmg * 0.15));
+      p.hp -= reflect;
+      G.stats.taken += reflect;
+      G.stageDamage = (G.stageDamage || 0) + reflect;
+      sfx("mirror");
+      floatNum(false, "🪞-" + reflect, "hurt");
+      log("🪞 镜子反弹！Muse 被自己的伤害弹回来 <b>" + reflect + "</b> 点。", "bad");
+    }
+    if(p.lifesteal > 0 && e.hp > -999){
+      var sucked = Math.max(1, Math.round(dmg * p.lifesteal / 100));
+      var got = healPlayer(sucked);
+      if(got > 0){ floatNum(false, "+" + got, "heal"); log("🦷 吸血回复了 <b>" + got + "</b> 点生命。", "good"); }
+    }
+    if(opts.shake || crit) burst(true);
+    if(opts.shake){ var a = $("arena"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake"); }
+    return dmg;
+  }
+
+  function playerAction(type){
+    if(busy || !G || G.over) return;
+    var p = G.player, e = G.enemy;
+    if(type === "hammer" && G.hammerCd > 0) return;
+    if(type === "fan" && p.energy < 60) return;
+    busy = true;
+    G.stats.turns++;
+    $("turnHint").textContent = "Muse 出招中……";
+
+    if(type === "atk"){
+      sfx("atk");
+      if(G.inHidden) sfx(G.inHidden.hitSfx);
+      say(pick(LINES.atk));
+      animate($("museChar"), "lunge", 550);
+      gainEnergy(18);
+      dealDamage(p.atk, {icon:"👊", verb:"挥出一拳"});
+      G.defendStreak = 0;
+    } else if(type === "hammer"){
+      sfx("hammer"); SES.hammers++;
+      say(pick(LINES.hammer));
+      animate($("museChar"), "lunge", 550);
+      gainEnergy(12);
+      G.hammerCd = 3;
+      dealDamage(p.atk * 1.9 * p.hammerMul, {icon:"🔨", verb:"抡起锻造重锤", shake:true});
+      G.defendStreak = 0;
+    } else if(type === "fan"){
+      sfx("fan"); SES.fans++;
+      say(pick(LINES.fan));
+      animate($("museChar"), "dance", 950);
+      burst(false); setTimeout(function(){ burst(true); }, 260);
+      p.energy -= 60;
+      dealDamage(p.atk * 1.6 * p.fanMul, {icon:"🪭", verb:"跳起广场舞扇子舞，扇风呼呼作响"});
+      var healed = healPlayer(18 + p.fanHeal);
+      if(healed > 0){ floatNum(false, "+" + healed, "heal"); log("🪭 扇子舞跳完神清气爽，回复 <b>" + healed + "</b> 点生命。", "good"); }
+      G.defendStreak = 0;
+    } else if(type === "defend"){
+      sfx("defend"); SES.defends++;
+      say(pick(LINES.defend));
+      var dHeal = Math.round((12 + p.maxHp * 0.05) * p.defendMul * Math.pow(0.5, G.defendStreak));
+      var got = healPlayer(dHeal);
+      p.shield += 10;
+      G.defending = true;
+      G.defendStreak++;
+      gainEnergy(15);
+      floatNum(false, "+" + got + " 🛡️", "heal");
+      log("🧘 Muse 防御回血，回复 <b>" + got + "</b> 点生命，获得 10 点护盾，下一击减半。", "good");
+    }
+    checkAchievements();
+    render();
+
+    if(e.hp <= 0){ setTimeout(stageWon, 750); return; }
+    if(p.hp <= 0){ setTimeout(function(){ endGame(false); }, 750); return; }
+    setTimeout(enemyTurn, type === "fan" ? 950 : 700);
+  }
+
+  function enemyHit(mul, label){
+    var p = G.player, e = G.enemy;
+    var raw = Math.round(e.atk * (mul || 1) * rand(0.9, 1.12));
+    if(G.defending){ raw = Math.round(raw * 0.5); }
+    var absorbed = Math.min(p.shield, raw);
+    p.shield -= absorbed;
+    var dmg = raw - absorbed;
+    p.hp -= dmg;
+    G.stats.taken += dmg;
+    G.stageDamage = (G.stageDamage || 0) + dmg;
+    sfx(dmg > 0 ? "hurt" : "block");
+    floatNum(false, "-" + dmg + (absorbed ? " 🛡️" : ""), "hurt");
+    animate($("museChar"), "hurt", 500);
+    var extra = "";
+    if(absorbed > 0) extra += "（护盾挡下 " + absorbed + "）";
+    if(G.defending) extra += "（防御减半）";
+    log(e.emoji + " " + e.name + " " + label + "，Muse 受到 <b>" + dmg + "</b> 点伤害" + extra + "。", "bad");
+    if(e.trait === "steal" && p.shield > 0){
+      log("🧙 黑心鉴定员顺手偷走了 Muse 剩下的 <b>" + Math.ceil(p.shield) + "</b> 点护盾！", "bad");
+      p.shield = 0;
+    }
+    if(e.trait === "sticky" && p.hp > 0 && Math.random() < 0.5 && p.energy > 0){
+      var drained = Math.min(14, Math.floor(p.energy));
+      p.energy -= drained;
+      floatNum(false, "🍬 能量-" + drained, "info");
+      log("🍬 糖浆粘住了 Muse，扇子舞能量被粘走 <b>" + drained + "</b> 点！", "bad");
+    }
+    if(e.trait === "burn" && p.hp > 0){
+      p.hp -= 3; G.stats.taken += 3;
+      floatNum(false, "🔥-3", "hurt");
+      log("🔥 火花灼烧，Muse 额外受到 <b>3</b> 点伤害。", "bad");
+    }
+    gainEnergy(6);
+  }
+
+  function enemyTurn(){
+    var p = G.player, e = G.enemy;
+    if(G.over) return;
+    e.turn++;
+    animate($("enemyChar"), "lunge", 550);
+
+    if(e.trait === "heal" && !e.healedOnce && e.hp < e.maxHp * 0.5){
+      e.healedOnce = true;
+      var h = Math.round(e.maxHp * 0.22);
+      e.hp = clamp(e.hp + h, 0, e.maxHp);
+      floatNum(true, "+" + h + " " + (e.healIcon || "🧋"), "heal");
+      log((e.healIcon || "🧋") + " " + e.name + (e.healText || "喝了奶茶") + "，回复 <b>" + h + "</b> 点生命！", "bad");
+      say(e.healSay || "它居然当着我的面回血？！");
+    } else if(e.trait === "combo"){
+      enemyHit(0.62, (e.comboLabel || "连击") + "第一下");
+      if(p.hp > 0) setTimeout(function(){ enemyHit(0.62, (e.comboLabel || "连击") + "第二下"); afterEnemy(); }, 420);
+      else afterEnemy();
+      render();
+      return;
+    } else if(e.trait === "charge" && e.turn % 3 === 2){
+      sfx("alarm");
+      say(e.chargeWarn || "它在蓄力，下一回合要放大招了，记得防御！");
+      log("⚠️ <b>" + e.name + " 正在蓄力！</b>下一回合大招来袭，防御可以减半伤害。", "bad");
+      floatNum(true, "蓄力中…", "info");
+      enemyHit(0.55, "蓄力中，轻轻碰了你一下");
+    } else if(e.trait === "charge" && e.turn % 3 === 0){
+      sfx("hammer");
+      var ca = $("arena"); ca.classList.remove("shake"); void ca.offsetWidth; ca.classList.add("shake");
+      say("大招来了！站稳——");
+      enemyHit(1.9, e.chargeHitLabel || "蓄力大招全开");
+    } else if(e.trait === "zap" && e.turn % 3 === 0){
+      sfx("zap");
+      say("滋滋滋……它放电了，我的能量！");
+      enemyHit(1.25, e.zapLabel || "放出电流");
+      if(p.hp > 0 && p.energy > 0){
+        var stolen = Math.min(25, Math.floor(p.energy));
+        p.energy -= stolen;
+        floatNum(false, "⚡ 能量-" + stolen, "info");
+        log("⚡ 电流偷走了 Muse <b>" + stolen + "</b> 点扇子舞能量！", "bad");
+      }
+    } else if(e.trait === "explode" && e.turn % 3 === 0){
+      sfx("explode");
+      var xa = $("arena"); xa.classList.remove("shake"); void xa.offsetWidth; xa.classList.add("shake");
+      say("嘶嘶嘶——它要炸了！！！");
+      enemyHit(1.65, "嘶嘶自爆，轰的一声");
+      e.hp -= 18;
+      floatNum(true, "自爆 -18", "dmg");
+      log("💣 " + e.name + " 自爆把自己也炸掉了 <b>18</b> 点生命。", "good");
+    } else if((e.trait === "loud" || e.trait === "boss") && e.turn % 3 === 0){
+      if(e.trait === "boss"){
+        say("熔炉喷发了！站稳，别被烫到碎花衣！");
+        var a = $("arena"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
+        enemyHit(1.6, "熔炉喷发，岩浆四溅");
+      } else {
+        say("音量攻击！我的耳朵……广场舞 BGM 快盖过它！");
+        enemyHit(1.5, "把音量开到最大");
+      }
+    } else {
+      enemyHit(1, "发起攻击");
+    }
+
+    if(e.trait === "boss" && !e.enraged && e.hp > 0 && e.hp < e.maxHp * 0.35){
+      e.enraged = true;
+      e.atk += 5;
+      say("它狂暴了！攻击变强了，稳住，我们能赢！");
+      log("👹 熔炉大魔王残血狂暴，攻击提升到 <b>" + e.atk + "</b>！", "bad");
+      floatNum(true, "狂暴！", "info");
+    }
+    afterEnemy();
+  }
+
+  function afterEnemy(){
+    var p = G.player;
+    G.defending = false;
+    if(G.hammerCd > 0) G.hammerCd--;
+    render();
+    if(p.hp <= 0){ setTimeout(function(){ endGame(false); }, 650); return; }
+    if(G.enemy.hp <= 0){ setTimeout(stageWon, 650); return; }
+    if(p.hp < p.maxHp * 0.3 && Math.random() < 0.6) say(pick(LINES.lowhp));
+    else if(Math.random() < 0.35) say(pick(LINES.hurt));
+    busy = false;
+    $("turnHint").textContent = p.energy >= 60
+      ? "🪭 扇子舞能量满啦，要不要来一曲？"
+      : "轮到你啦，点一个招式吧。";
+    render();
+  }
+
+  function stageWon(){
+    var e = G.enemy;
+    e.hp = 0;
+    var ec = $("enemyChar");
+    ec.classList.remove("idle","hurt","lunge");
+    ec.classList.add("dead");
+    sfx("win");
+    say(pick(LINES.win));
+    log("🎉 <b>" + e.name + "</b> 被打败了！", "good");
+    unlock("firstWin");
+    if((G.stageDamage || 0) === 0) unlock("noDamage");
+    checkAchievements();
+    burst(true); setTimeout(function(){ burst(false); }, 220);
+    render();
+    if(G.inHidden){
+      var world = G.inHidden;
+      if(world.id === "block") unlock("blockWin");
+      var hHealed = healPlayer(Math.round(G.player.maxHp * 0.2));
+      setTimeout(function(){
+        showChoices({
+          healed:hHealed,
+          pool:HIDDEN_EQUIP.filter(function(it){ return it.world === world.id; }),
+          tag:"🎁 隐藏关卡通关 · " + world.emoji + " " + world.name,
+          lead:"Muse 在" + world.name + "里喘了口气，回复了 <b>" + hHealed + "</b> 点生命。" +
+            "地上掉着三件<b>隐藏世界专属装备</b>，三选一带走，选完立刻穿上身！",
+          after:function(){ exitHidden(); }
+        });
+      }, 900);
+      return;
+    }
+    if(G.stage >= ENEMIES.length - 1){ setTimeout(function(){ endGame(true); }, 900); return; }
+    var healed = healPlayer(Math.round(G.player.maxHp * 0.15));
+    var nextStage = G.stage + 1;
+    setTimeout(function(){
+      showChoices({
+        healed:healed,
+        pool:EQUIP_POOL,
+        tag:"🎉 第 " + (G.stage+1) + " 关打赢啦！",
+        lead:"Muse 喘了口气，回复了 <b>" + healed + "</b> 点生命。" +
+          (nextStage === ENEMIES.length - 1 ? "下一关就是 <b>Boss</b> 了，挑件最顺手的装备吧！" : "三选一，挑一件装备带去下一关：") +
+          "<br>选完立刻穿上身，Muse 的样子会跟着变哦。",
+        after:function(){ maybePortal(nextStage); }
+      });
+    }, 900);
+  }
+
+  function showChoices(opts){
+    busy = false;
+    render();
+    var pool = opts.pool.slice();
+    var choices = [];
+    while(choices.length < 3 && pool.length){
+      var i = Math.floor(Math.random() * pool.length);
+      choices.push(pool.splice(i, 1)[0]);
+    }
+    $("choiceTag").textContent = opts.tag;
+    $("choiceLead").innerHTML = opts.lead;
+    var box = $("choices");
+    box.innerHTML = "";
+    choices.forEach(function(item){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice" + (item.rarity === "legend" ? " legend" : "");
+      btn.innerHTML =
+        '<span class="cico">' + item.ico + '</span>' +
+        '<span><span class="cname">' + item.name + '</span><br>' +
+        '<span class="crarity ' + RARITY[item.rarity][1] + '">' + RARITY[item.rarity][0] + '</span><br>' +
+        '<span class="cdesc">' + item.desc + "</span>" +
+        '<span class="clook">👀 外观变化：' + item.look + "</span></span>";
+      btn.addEventListener("click", function(){
+        sfx(item.rarity === "legend" ? "legend" : item.rarity === "epic" ? "epic" : "equip");
+        item.apply(G.player);
+        if(item.rarity === "epic" || item.rarity === "legend") unlock("epic");
+        G.bag.push(item);
+        log("🎒 装备了 <b>" + item.ico + " " + item.name + "</b>：" + item.desc, "good");
+        log("👀 Muse 的样子变了：" + item.look + "。", "good");
+        say("好眼光！「" + item.name + "」穿上啦——" + item.look + "！");
+        checkAchievements();
+        $("choiceOverlay").classList.remove("show");
+        busy = true;
+        render();
+        animate($("museChar"), "flex", 980);
+        burst(false);
+        var banner = $("equipBanner");
+        banner.innerHTML = item.ico + " 装备「" + item.name + "」<br>" + item.look;
+        banner.classList.add("show");
+        var game = G;
+        setTimeout(function(){
+          banner.classList.remove("show");
+          if(G !== game) return;
+          busy = false;
+          opts.after();
+        }, 1500);
+      });
+      box.appendChild(btn);
+    });
+    $("choiceOverlay").classList.add("show");
+  }
+
+  function endGame(won){
+    G.over = true;
+    busy = false;
+    render();
+    var cleared = won ? ENEMIES.length : (G.inHidden ? G.pendingNext : G.stage);
+    var title, head, lead, emoji;
+    if(won){
+      sfx("win"); unlock("champion");
+      emoji = "🏆"; title = "👑 装备大师本师"; head = "通关啦！熔炉大魔王爆装备了！";
+      lead = "Muse 举起小红扇子转了个圈：「看到没？不用按住 WASD，点按钮也能陪我打通关！下鱼，这局打得漂亮！」";
+      say("通关啦！今晚广场舞我站 C 位！");
+    } else {
+      sfx("lose");
+      emoji = "🫠";
+      title = cleared >= 9 ? "差一点就通关" : cleared >= 4 ? "广场舞新秀" : "热身完毕";
+      head = G.inHidden
+        ? "倒在了隐藏关卡「" + G.inHidden.name + "」……"
+        : "倒在了第 " + (G.stage+1) + " 关……";
+      lead = "Muse 扶着扇子喘气：「没事没事，装备大师也是输出来的。换个选装思路，再陪我打一局嘛。」";
+      say("哎呀倒下了……再来一局，我肯定行！");
+    }
+    if(G.hiddenCount) lead += " 这一局还哐当掉进了 " + G.hiddenCount + " 个隐藏世界。";
+    if(G.bag.length) lead += " 这一局的最终形态：" + formText + "。";
+    $("resultEmoji").textContent = emoji;
+    $("resultTitle").textContent = title;
+    $("resultHead").textContent = head;
+    $("resultLead").textContent = lead;
+    $("resultStats").innerHTML =
+      '<div class="rs"><div class="v">' + cleared + ' / ' + ENEMIES.length + '</div><div class="k">打通关卡</div></div>' +
+      '<div class="rs"><div class="v">' + G.stats.turns + '</div><div class="k">出手回合</div></div>' +
+      '<div class="rs"><div class="v">' + G.stats.dealt + '</div><div class="k">总伤害（暴击 ' + G.stats.crits + ' 次）</div></div>' +
+      '<div class="rs"><div class="v">' + G.bag.length + '</div><div class="k">收集装备</div></div>';
+    checkAchievements();
+    $("resultAch").textContent = "🏆 成就进度：" + achCount() + " / " + ACH_DEFS.length +
+      (achCount() >= ACH_DEFS.length ? " · 全部解锁，你是真·装备大师！" : " · 点右上角 🏆 看看还差哪些");
+    $("resultOverlay").classList.add("show");
+  }
+
+  /* On a phone, tapping 开始/再来一局 tries to really lock landscape:
+     fullscreen first (required by Android Chrome), then orientation lock.
+     iOS and in-app webviews refuse both — there the rotated shell
+     (body.ls-force) already presents the game in landscape. */
+  function tryLandscapeLock(){
+    if(Math.min(window.innerWidth, window.innerHeight) > 540) return;
+    function lock(){
+      try{
+        if(screen.orientation && screen.orientation.lock){
+          var r = screen.orientation.lock("landscape");
+          if(r && r.catch) r.catch(function(){});
+        }
+      }catch(e){}
+    }
+    try{
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if(req && !document.fullscreenElement){
+        var p = req.call(el);
+        if(p && p.then) p.then(lock).catch(lock);
+        else setTimeout(lock, 60);
+      } else lock();
+    }catch(e){ lock(); }
+  }
+
+  /* ================= Opening tutorial =================
+     Shown once per page session when the player first taps 开始闯关
+     (or 新手教程); skippable in one tap. The ❓ button in the HUD
+     reopens it mid-game and returns to the battle instead. */
+  var TUT_STEPS = [
+    { ico:"👊", title:"点一个招式打怪",
+      text:"每回合点一个招式，Muse 就出招，然后敌人反击。先记住这四招：",
+      visual:'<div class="tut-skills">' +
+        '<div class="tut-skill"><span class="ts-t">👊 普通攻击</span><span class="ts-d">稳稳打伤害，还能攒扇子舞能量</span></div>' +
+        '<div class="tut-skill"><span class="ts-t">🔨 锻造重锤</span><span class="ts-d">伤害超高，但用完要冷却 3 回合</span></div>' +
+        '<div class="tut-skill"><span class="ts-t">🪭 广场舞扇子舞</span><span class="ts-d">能量攒满 60 释放，打伤害还回血</span></div>' +
+        '<div class="tut-skill"><span class="ts-t">🧘 防御回血</span><span class="ts-d">回血加护盾，敌人的下一击减半</span></div>' +
+        "</div>" },
+    { ico:"🪭", title:"扇子舞能量别浪费",
+      text:"普通攻击每次攒 <b>18 点</b>能量，挨打也会攒。能量条满 <b>60</b> 时，扇子舞按钮会发金光——赶紧点它！血少时先防御回血，别硬拼。",
+      visual:'<div class="tut-energy"><div class="tut-energy-fill"></div></div>' +
+        '<div class="tut-energy-label">🪭 扇子舞能量 60 / 60 · 按钮发光啦，快释放！</div>' +
+        '<div class="tut-tips"><span>🔨 重锤冷却中别急着点</span><span>⚠️ 敌人蓄力时记得防御</span></div>' },
+    { ico:"🎒", title:"赢了就选装备穿上身",
+      text:"每打赢一关<b>三选一</b>拿一件装备，选完立刻穿在 Muse 身上：加力量长肌肉、加生命变壮、暴击高了头顶冒光环。样子越变越强！",
+      visual:'<div class="tut-choices">' +
+        '<div class="tut-choice"><span class="tc-ico">🔨</span><span class="tc-name">大铁锤头</span><span class="tc-desc">攻击 +5<br>大锤背在背后</span></div>' +
+        '<div class="tut-choice"><span class="tc-ico">🛡️</span><span class="tc-name">能量护盾</span><span class="tc-desc">开局有护盾<br>身边罩个泡泡</span></div>' +
+        '<div class="tut-choice"><span class="tc-ico">🪭</span><span class="tc-name">红扇子进阶版</span><span class="tc-desc">扇子舞更强<br>扇子变大镶金边</span></div>' +
+        "</div>" },
+    { ico:"🕳️", title:"闯 12 关，小心地板",
+      text:"一共 <b>12 关</b>，最后一关是熔炉大魔王。打着打着地板可能<b>哐当</b>裂开，掉进隐藏世界拿传说装备！右上角 🏆 看成就，❓ 随时重看教程。",
+      visual:'<div class="tut-worlds"><span>🟩 方块世界</span><span>🍬 糖果世界</span>' +
+        '<span>🌌 星空世界</span><span>👑 熔炉大魔王</span></div>' +
+        '<div class="tut-tips"><span>📱 手机横过来玩，舞台更大</span><span>🏆 16 个成就等你解锁</span></div>' }
+  ];
+  var tutIdx = 0, tutMode = "start", tutorialSeen = false;
+  function renderTut(){
+    var step = TUT_STEPS[tutIdx];
+    var last = tutIdx === TUT_STEPS.length - 1;
+    $("tutStepLabel").textContent = "新手教程 · 第 " + (tutIdx + 1) + " / " + TUT_STEPS.length + " 步";
+    $("tutIco").textContent = step.ico;
+    $("tutTitle").textContent = step.title;
+    $("tutText").innerHTML = step.text;
+    $("tutVisual").innerHTML = step.visual;
+    $("tutDots").innerHTML = TUT_STEPS.map(function(_, i){
+      return '<span class="tut-dot' + (i === tutIdx ? " on" : "") + '"></span>';
+    }).join("");
+    $("tutPrevBtn").style.visibility = tutIdx === 0 ? "hidden" : "visible";
+    $("tutSkipBtn").textContent = tutMode === "start" ? "跳过，直接开始" : "关闭教程";
+    $("tutNextBtn").textContent = last
+      ? (tutMode === "start" ? "🪭 开始闯关" : "回到战斗")
+      : "下一步 →";
+  }
+  function openTutorial(mode){
+    tutMode = mode;
+    tutIdx = 0;
+    renderTut();
+    $("tutorialOverlay").classList.add("show");
+  }
+  function closeTutorial(){
+    tutorialSeen = true;
+    $("tutorialOverlay").classList.remove("show");
+    if(tutMode === "start"){
+      audio(); tryLandscapeLock(); sfx("fan"); newGame();
+    } else {
+      sfx("click");
+    }
+  }
+  $("tutNextBtn").addEventListener("click", function(){
+    if(tutIdx < TUT_STEPS.length - 1){ tutIdx++; sfx("click"); renderTut(); }
+    else closeTutorial();
+  });
+  $("tutPrevBtn").addEventListener("click", function(){
+    if(tutIdx > 0){ tutIdx--; sfx("click"); renderTut(); }
+  });
+  $("tutSkipBtn").addEventListener("click", closeTutorial);
+  $("tutBtn").addEventListener("click", function(){
+    audio(); tryLandscapeLock(); sfx("click"); openTutorial("start");
+  });
+  $("helpBtn").addEventListener("click", function(){ sfx("click"); openTutorial("game"); });
+
+  $("btnAtk").addEventListener("click", function(){ playerAction("atk"); });
+  $("btnHammer").addEventListener("click", function(){ playerAction("hammer"); });
+  $("btnFan").addEventListener("click", function(){ playerAction("fan"); });
+  $("btnDefend").addEventListener("click", function(){ playerAction("defend"); });
+  $("portalBtn").addEventListener("click", function(){
+    if(!pendingPortal) return;
+    var pp = pendingPortal;
+    pendingPortal = null;
+    $("portalOverlay").classList.remove("show");
+    busy = false;
+    startHidden(pp.world, pp.next);
+  });
+  $("startBtn").addEventListener("click", function(){
+    audio(); tryLandscapeLock();
+    if(!tutorialSeen){ sfx("click"); openTutorial("start"); }
+    else { sfx("fan"); newGame(); }
+  });
+  $("againBtn").addEventListener("click", function(){ tryLandscapeLock(); sfx("click"); newGame(); });
+  $("restartBtn").addEventListener("click", function(){
+    sfx("click");
+    if(G) newGame();
+  });
+  $("soundBtn").addEventListener("click", function(){
+    muted = !muted;
+    $("soundBtn").textContent = muted ? "🔇" : "🔊";
+    if(!muted){ audio(); sfx("equip"); }
+  });
+  $("achBtn").addEventListener("click", function(){
+    sfx("click"); renderAchievements();
+    $("achOverlay").classList.add("show");
+  });
+  $("achCloseBtn").addEventListener("click", function(){
+    sfx("click");
+    $("achOverlay").classList.remove("show");
+  });
+  refreshAchBtn();
+  document.addEventListener("keydown", function(ev){
+    if($("tutorialOverlay").classList.contains("show")){
+      if(ev.key === "Escape") closeTutorial();
+      else if(ev.key === "ArrowRight" || ev.key === "Enter" || ev.key === " "){
+        ev.preventDefault(); $("tutNextBtn").click();
+      }
+      else if(ev.key === "ArrowLeft") $("tutPrevBtn").click();
+      return;
+    }
+    if($("introOverlay").classList.contains("show")){
+      if(ev.key === "Enter" || ev.key === " ") newGame();
+      return;
+    }
+    if($("achOverlay").classList.contains("show")){
+      if(ev.key === "Escape" || ev.key === "Enter") $("achOverlay").classList.remove("show");
+      return;
+    }
+    if($("portalOverlay").classList.contains("show")){
+      if(ev.key === "Enter" || ev.key === " ") $("portalBtn").click();
+      return;
+    }
+    if($("choiceOverlay").classList.contains("show") || $("resultOverlay").classList.contains("show")) return;
+    if(ev.key === "1") playerAction("atk");
+    else if(ev.key === "2") playerAction("hammer");
+    else if(ev.key === "3") playerAction("fan");
+    else if(ev.key === "4") playerAction("defend");
+  });
+
+  // Initial paint behind the intro sheet.
+  G = { player:newPlayer(), stage:0, enemy:null, bag:[], over:false,
+        hammerCd:0, defendStreak:0, defending:false,
+        inHidden:null, pendingNext:0, hiddenCount:0, hiddenSeen:{}, hiddenPlan:4,
+        stats:{turns:0, dealt:0, taken:0, crits:0} };
+  var d0 = ENEMIES[0];
+  G.enemy = makeEnemy(d0, d0.hp, d0.atk);
+  render();
+})();
+</script>
+</body>
+</html>
